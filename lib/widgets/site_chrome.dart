@@ -45,13 +45,16 @@ class Logo extends StatelessWidget {
 /// edge. It reaches up under the iPhone's status bar (SafeArea keeps the buttons below
 /// the clock and notch).
 class TopBar extends StatelessWidget {
-  const TopBar({super.key, required this.leading, this.trailing});
+  const TopBar({super.key, required this.leading, this.trailing, this.overMap = false});
   final Widget leading;
   final Widget? trailing;
 
+  /// On the map, the awning hangs over the map itself: no cream behind the scallops.
+  final bool overMap;
+
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: const _AwningPainter(),
+        painter: _AwningPainter(see: overMap),
         child: SafeArea(
           bottom: false,
           child: Padding(
@@ -70,15 +73,18 @@ class TopBar extends StatelessWidget {
 
 /// Teal and cream stripes, each ending in a rounded scallop, over the page background.
 class _AwningPainter extends CustomPainter {
-  const _AwningPainter();
+  const _AwningPainter({this.see = false});
+
+  /// See-through between the scallops (the map shows there).
+  final bool see;
   static const stripe = 26.0; // width of one stripe
   static const scallop = 10.0; // how far the scallops hang down
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = Brand.paper);
     final body = size.height - scallop;
-    final colors = [Brand.ocean, const Color(0xFFFDFBF6)];
+    if (!see) canvas.drawRect(Offset.zero & size, Paint()..color = Brand.paper);
+    final colors = [Brand.awning, const Color(0xFFFDFBF6)];
     var i = 0;
     for (var x = 0.0; x < size.width; x += stripe, i++) {
       final p = Paint()..color = colors[i % 2];
@@ -87,14 +93,16 @@ class _AwningPainter extends CustomPainter {
       canvas.drawArc(Rect.fromLTWH(x, body - scallop, stripe, scallop * 2), 0, 3.14159, true, p);
     }
     // A soft shadow line where the awning meets the page.
-    canvas.drawRect(
-      Rect.fromLTWH(0, body - 1, size.width, 1),
-      Paint()..color = Brand.ink.withValues(alpha: .06),
-    );
+    if (!see) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, body - 1, size.width, 1),
+        Paint()..color = Brand.ink.withValues(alpha: .06),
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(_AwningPainter oldDelegate) => false;
+  bool shouldRepaint(_AwningPainter oldDelegate) => oldDelegate.see != see;
 }
 
 class _Shrink extends StatelessWidget {

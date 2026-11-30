@@ -56,7 +56,8 @@ class _Labels extends StatelessWidget {
   // Which places are big enough to name at this zoom.
   static bool _shown(MapLabel l, double zoom) {
     if (l.isState) return zoom >= 3.6 && (zoom >= 5 || l.size >= 1.2);
-    if (zoom < 2.5) return l.size >= 400;
+    if (zoom < 3) return false; // world view: no names, so they don't fight with the castles
+    if (zoom < 3.5) return l.size >= 400;
     if (zoom < 3.5) return l.size >= 60;
     if (zoom < 4.5) return l.size >= 6;
     return true;

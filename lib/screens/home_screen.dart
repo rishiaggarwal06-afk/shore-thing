@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -221,6 +222,8 @@ class _WeekCarouselState extends State<_WeekCarousel> {
             child: PageView.builder(
               controller: _pages,
               padEnds: true,
+              // Swipe with a mouse too (web), not just a finger.
+              scrollBehavior: ScrollConfiguration.of(context).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
               onPageChanged: (i) => setState(() => _page = i % list.length),
               itemBuilder: (context, i) {
                 final b = list[i % list.length];
