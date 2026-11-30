@@ -23,15 +23,9 @@ class Brand {
   static const coralTint = Color(0xFFFDE6CC);
   static const sandTint = Color(0xFFF3EAD6);
 
-  // TEMPORARY: two looks for the map's sea vs the awning, picked by --dart-define=LOOK=a|b
-  // for screenshots. A = sea in the awning's teal; B = awning in the sea's lighter teal.
-  static const _look = String.fromEnvironment('LOOK', defaultValue: 'a');
-
-  /// Map water: one flat sea colour.
-  static const water = _look == 'a' ? ocean : Color(0xFF5BBFC9);
-
-  /// Awning stripes on the top bar.
-  static const awning = _look == 'a' ? ocean : Color(0xFF5BBFC9);
+  /// Map water: the same teal as the awning, so the striped top bar and the sea
+  /// read as one piece (picked by the user Nov 30 2026 over a lighter sea).
+  static const water = ocean;
 
   /// Bundled Plus Jakarta Sans (SIL Open Font License): one clean font for all text.
   static const font = 'PlusJakartaSans';

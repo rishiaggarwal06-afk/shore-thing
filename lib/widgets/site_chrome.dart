@@ -84,7 +84,7 @@ class _AwningPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final body = size.height - scallop;
     if (!see) canvas.drawRect(Offset.zero & size, Paint()..color = Brand.paper);
-    final colors = [Brand.awning, const Color(0xFFFDFBF6)];
+    final colors = [Brand.ocean, const Color(0xFFFDFBF6)];
     var i = 0;
     for (var x = 0.0; x < size.width; x += stripe, i++) {
       final p = Paint()..color = colors[i % 2];

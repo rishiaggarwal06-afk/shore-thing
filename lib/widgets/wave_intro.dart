@@ -188,7 +188,7 @@ class _SeaPainter extends CustomPainter {
   static const _layers = [
     // colour, how far above the front wave, wave height, wavelength, speed
     (Color(0xFFA9E4E8), 46.0, 10.0, 1.15, 1.0),
-    (Brand.water, 22.0, 12.0, .9, -1.4),
+    (Color(0xFF5BBFC9), 22.0, 12.0, .9, -1.4), // middle wave: lighter teal, so the three layers stay distinct
     (Brand.ocean, 0.0, 14.0, .7, 1.8),
   ];
 

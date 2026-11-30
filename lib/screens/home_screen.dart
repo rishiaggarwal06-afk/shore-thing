@@ -513,22 +513,23 @@ class _MapCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 112), // room for the islands drawn above the words
-                Text('Explore the map', style: Brand.title(24)),
+                // White words on the dark teal sea (same colour as the map).
+                Text('Explore the map', style: Brand.title(24, color: Colors.white)),
                 const SizedBox(height: 2),
                 Text(
                   '$count beaches · tap a sandcastle to open one',
-                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Colors.white),
                 ),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-                  decoration: Brand.card(color: Brand.ink, shadow: 2, radius: 999),
+                  decoration: Brand.card(color: Brand.paper, shadow: 2, radius: 999),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Open map', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                      Text('Open map', style: TextStyle(color: Brand.ink, fontWeight: FontWeight.w800)),
                       SizedBox(width: 6),
-                      Icon(Icons.arrow_forward_rounded, size: 18, color: Colors.white),
+                      Icon(Icons.arrow_forward_rounded, size: 18, color: Brand.ink),
                     ],
                   ),
                 ),
