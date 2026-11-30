@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:beach_finder/main.dart';
 import 'package:beach_finder/services/beach_repository.dart';
-import 'package:beach_finder/widgets/beach_list_row.dart';
+import 'package:beach_finder/screens/beach_detail_screen.dart';
+import 'package:beach_finder/screens/home_map_screen.dart';
 import 'package:beach_finder/widgets/wave_intro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -30,7 +31,7 @@ void main() {
     }
   });
 
-  for (final path in ['/', '/search', '/beach/asbury-park', '/beach/myrtle-beach']) {
+  for (final path in ['/', '/map', '/search', '/beach/asbury-park', '/beach/myrtle-beach']) {
     testWidgets('$path fits on an iPhone at large text sizes', (tester) async {
       final repo = (await tester.runAsync(BeachRepository.load))!;
       tester.view.physicalSize = const Size(390 * 3, 844 * 3);
@@ -58,7 +59,13 @@ void main() {
     });
   }
 
-  testWidgets('"Beaches of the week" lists six beaches; tapping one opens it', (tester) async {
+  Future<void> settle(WidgetTester tester, [int frames = 10]) async {
+    for (var i = 0; i < frames; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  testWidgets('Home: a beach of the week opens its page, and Back returns Home', (tester) async {
     final repo = (await tester.runAsync(BeachRepository.load))!;
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
@@ -66,17 +73,41 @@ void main() {
     for (final scale in [1.0, 2.0]) {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       await tester.pumpWidget(ShoreThingApp(repo: repo, intro: false));
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await tester.tap(find.text('Beaches of the week'));
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(find.byType(BeachListRow), findsNWidgets(6));
-      expect(tester.takeException(), isNull, reason: 'sheet at text scale $scale');
+      await settle(tester);
+      expect(find.text('Where to today?'), findsOneWidget);
+      // The top of the first card (its "Beach of the week" badge), which is on screen even at big text sizes.
+      await tester.tapAt(tester.getTopLeft(find.byType(PageView)) + const Offset(60, 40));
+      await settle(tester, 30); // tide transition
+      expect(find.byType(BeachDetailScreen), findsOneWidget);
+      await tester.tap(find.text('Back'));
+      await settle(tester);
+      expect(find.byType(BeachDetailScreen), findsNothing);
+      expect(find.text('Where to today?'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'text scale $scale');
     }
     tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+
+  testWidgets('Home: an activity tile opens the map with that filter on', (tester) async {
+    final repo = (await tester.runAsync(BeachRepository.load))!;
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(ShoreThingApp(repo: repo, intro: false));
+    await settle(tester);
+    final tile = find.text('Snorkeling');
+    await tester.scrollUntilVisible(tile, 200, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
+    await tester.tap(tile);
+    await settle(tester, 20);
+    expect(find.byType(HomeMapScreen), findsOneWidget);
+    // The Snorkeling chip is now the selected one.
+    final selectedChip = find.ancestor(
+      of: find.text('Snorkeling'),
+      matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.selected == true),
+    );
+    expect(selectedChip, findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('wave intro plays over the map, then goes away', (tester) async {

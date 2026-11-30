@@ -11,7 +11,7 @@ import '../models/beach_filter.dart';
 import '../services/beach_scope.dart';
 import '../services/map_tiles.dart';
 import '../widgets/basemap_layers.dart';
-import '../services/beach_of_the_week.dart';
+import '../services/navigation_requests.dart';
 import '../widgets/beach_list_row.dart';
 import '../widgets/brand.dart';
 import '../widgets/brand_sheet.dart';
@@ -19,10 +19,10 @@ import '../widgets/castle_layer.dart';
 import '../widgets/site_chrome.dart';
 import '../widgets/tide_transition.dart';
 
-/// Home: the map of sandcastles with the filter chips above it, and as much map as
+/// The Map tab: sandcastles with the filter chips above it, and as much map as
 /// possible. Tapping a castle opens that beach; tapping a numbered castle lists the
-/// beaches in it (two taps to any beach). A "Beaches of the week" button at the bottom
-/// opens this week's 6 picks.
+/// beaches in it (two taps to any beach). The Home tab can open it with a filter
+/// switched on or a region in view (see [mapRequests]).
 class HomeMapScreen extends StatefulWidget {
   const HomeMapScreen({super.key});
 
@@ -37,7 +37,7 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
   bool _touched = false; // hides the "drag to explore" hint after the first touch
   bool _ready = false;
 
-  /// Space the credits and the "Beaches of the week" button take at the bottom of the map.
+  /// Space the credits bar takes at the bottom of the map.
   double _bottomInset = 0;
 
   // Current fly-to animation.
@@ -55,6 +55,7 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
     MapTiles.checkKey().then((changed) {
       if (changed && mounted) setState(() {});
     });
+    mapRequests.addListener(_handleRequest);
     _fly.addListener(() {
       final t = Curves.easeInOutCubic.transform(_fly.value);
       _map.move(
@@ -69,6 +70,7 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
 
   @override
   void dispose() {
+    mapRequests.removeListener(_handleRequest);
     _fly.dispose();
     super.dispose();
   }
@@ -121,6 +123,22 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
     if (shown.isNotEmpty) _flyToFit(shown);
   }
 
+  /// The Home tab asked for a filter or a region: switch it on and fly there.
+  /// (If the map isn't drawn yet, this runs again once it is.)
+  void _handleRequest() {
+    final r = mapRequests.value;
+    if (r == null || !_ready || !mounted) return;
+    mapRequests.value = null;
+    setState(() => _touched = true);
+    if (r.filter != null) {
+      final all = [BeachFilter.all, ...BeachFilter.activities, ...BeachFilter.amenities];
+      _setFilter(all.firstWhere((f) => f.label == r.filter, orElse: () => BeachFilter.all));
+    } else if (r.region != null) {
+      setState(() => _filter = BeachFilter.all);
+      _flyToFit(_beaches.where((b) => b.region == r.region).toList());
+    }
+  }
+
   /// A list of beaches in a panel; tapping one closes the panel and opens the beach.
   void _showList(String title, String subtitle, List<Beach> list, {Widget? top}) {
     final repo = BeachScope.of(context);
@@ -143,15 +161,6 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
             ),
         ],
       ),
-    );
-  }
-
-  void _showBeachesOfTheWeek() {
-    setState(() => _touched = true);
-    _showList(
-      'Beaches of the week',
-      'Six picks from around the world · new every Monday',
-      beachesOfTheWeek(_beaches, DateTime.now()),
     );
   }
 
@@ -199,11 +208,9 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
     final tiles = MapTiles.current;
     final safeBottom = MediaQuery.paddingOf(context).bottom; // iPhone home-indicator strip
     final shown = _shown;
-    // Bottom of the map, from the bottom up: credits bar, then the "Beaches of the week" button.
+    // The credits bar along the bottom of the map.
     final textScale = MediaQuery.textScalerOf(context);
-    final creditsH = math.max(16.0, textScale.scale(11) * 1.25) + 8 + safeBottom;
-    final buttonBottom = creditsH + 10;
-    _bottomInset = buttonBottom + textScale.scale(15) * 1.3 + 24;
+    _bottomInset = math.max(16.0, textScale.scale(11) * 1.25) + 8 + safeBottom;
     final touchDevice = defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android;
 
     return Title(
@@ -212,7 +219,7 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
       child: Scaffold(
         body: Column(
           children: [
-            const TopBar(leading: Logo(onStripes: true), trailing: SearchButton()),
+            const TopBar(leading: Logo(onStripes: true)),
             _FilterBar(
               phone: phone,
               filters: [
@@ -252,6 +259,7 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
                                 final t = _fitTarget(repo.beaches);
                                 _map.move(t.center, t.zoom);
                                 setState(() => _ready = true);
+                                _handleRequest(); // e.g. "Snorkeling" tapped on Home before the map existed
                               }),
                             ),
                             children: [
@@ -295,36 +303,6 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
                                 ),
                               ),
                             ],
-                          ),
-                        ),
-                      ),
-                      // "Beaches of the week": a small pill at the bottom, so the map stays clear.
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: buttonBottom,
-                        child: Center(
-                          child: Semantics(
-                            button: true,
-                            child: InkWell(
-                              customBorder: const StadiumBorder(),
-                              onTap: _showBeachesOfTheWeek,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                                decoration: Brand.card(color: Brand.ink, shadow: 4, radius: 999),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(Icons.wb_sunny_rounded, size: 18, color: Brand.yellow),
-                                    SizedBox(width: 8),
-                                    Text(
-                                      'Beaches of the week',
-                                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
                           ),
                         ),
                       ),

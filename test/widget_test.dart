@@ -1,6 +1,8 @@
 import 'package:beach_finder/models/beach.dart';
 import 'package:beach_finder/services/beach_of_the_week.dart';
 import 'package:beach_finder/services/beach_repository.dart';
+import 'package:beach_finder/services/best_this_month.dart';
+import 'package:beach_finder/screens/home_screen.dart';
 import 'package:beach_finder/services/climate_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -74,7 +76,31 @@ void main() {
     expect(weekNumber(DateTime(2026, 1, 1)), 1);
     expect(weekNumber(DateTime(2026, 11, 23)), 48);
   });
+  test('best this month: warm, dry picks, at most 2 per region, changes by month', () async {
+    final repo = await BeachRepository.load();
+    final dec = bestThisMonth(repo.beaches, DateTime(2026, 12, 5));
+    final jul = bestThisMonth(repo.beaches, DateTime(2026, 7, 5));
+    expect(dec, hasLength(8));
+    final perRegion = <String, int>{};
+    for (final p in dec) {
+      perRegion[p.beach.region] = (perRegion[p.beach.region] ?? 0) + 1;
+      expect(p.month.month, 'Dec');
+      expect(p.month.waterF, greaterThanOrEqualTo(75)); // nobody wants a cold December swim
+    }
+    expect(perRegion.values.every((n) => n <= 2), isTrue);
+    expect(dec.map((p) => p.beach.slug), isNot(jul.map((p) => p.beach.slug)));
+    expect(rainWords(1), 'Dry');
+    expect(rainWords(3), 'Some rain');
+    expect(rainWords(8), 'Rainy');
+  });
+
+  test('taglines lose the capitals but keep names', () {
+    expect(tagline('THE PRASLIN STAR'), 'The Praslin star');
+    expect(tagline('LBI SUMMER TOWN'), 'LBI summer town');
+    expect(tagline('SURF CITY USA'), 'Surf city USA');
+  });
 }
+
 
 Map<String, dynamic> _asJson(Beach b) => {
       'slug': b.slug, 'region': b.region, 'name': b.name, 'area': b.area, 'lat': b.lat, 'lon': b.lon, 'tag': b.tag, 'tags': b.tags,

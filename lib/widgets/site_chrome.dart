@@ -137,12 +137,18 @@ class BarButton extends StatelessWidget {
   );
 }
 
-/// Goes back to the map (the first screen).
+/// "Back" to the tab you came from (the map stays where you left it).
+/// On a page opened straight from a web address there's nothing to go back to, so it says "Home".
 class HomeButton extends StatelessWidget {
   const HomeButton({super.key});
 
   @override
-  Widget build(BuildContext context) => BarButton(icon: Icons.home_rounded, label: 'Map', onTap: () => context.go('/'));
+  Widget build(BuildContext context) {
+    final router = GoRouter.of(context);
+    return router.canPop()
+        ? BarButton(icon: Icons.arrow_back_rounded, label: 'Back', onTap: router.pop)
+        : BarButton(icon: Icons.home_rounded, label: 'Home', onTap: () => context.go('/'));
+  }
 }
 
 /// Opens the search page.

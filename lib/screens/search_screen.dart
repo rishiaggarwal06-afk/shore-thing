@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/beach.dart';
 import '../services/beach_scope.dart';
+import '../services/navigation_requests.dart';
 import '../widgets/beach_list_row.dart';
 import '../widgets/brand.dart';
 import '../widgets/site_chrome.dart';
@@ -18,15 +19,24 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final _text = TextEditingController();
+  final _focus = FocusNode();
 
   @override
   void initState() {
     super.initState();
     _text.addListener(() => setState(() {}));
+    // Home's search box asks for the keyboard each time it's tapped.
+    searchFocusRequests.addListener(_focusBox);
   }
+
+  void _focusBox() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) _focus.requestFocus();
+  });
 
   @override
   void dispose() {
+    searchFocusRequests.removeListener(_focusBox);
+    _focus.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -75,10 +85,11 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Scaffold(
         body: Column(
           children: [
-            const TopBar(leading: HomeButton()),
+            const TopBar(leading: Logo(onStripes: true)),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 24),
+                padding: const EdgeInsets.only(bottom: 24),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                 children: [
                   PageWidth(
                     vertical: 16,
@@ -89,6 +100,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           decoration: Brand.card(shadow: 3, radius: 16),
                           child: TextField(
                             controller: _text,
+                            focusNode: _focus,
                             autofocus: true,
                             maxLength: 100,
                             onSubmitted: (_) => _submit(results),

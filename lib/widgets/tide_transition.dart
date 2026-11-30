@@ -13,7 +13,7 @@ void openBeach(BuildContext context, String query) {
   final path = beach != null ? '/beach/${beach.slug}' : '/beach/${Uri.encodeComponent(query.trim())}';
   final router = GoRouter.of(context);
   if (_tiding || MediaQuery.disableAnimationsOf(context)) {
-    router.go(path);
+    router.push(path);
     return;
   }
   _tiding = true;
@@ -21,7 +21,7 @@ void openBeach(BuildContext context, String query) {
   entry = OverlayEntry(
     builder: (_) => _Tide(
       name: beach?.name ?? query.trim(),
-      onCovered: () => router.go(path),
+      onCovered: () => router.push(path),
       onDone: () {
         entry.remove();
         _tiding = false;

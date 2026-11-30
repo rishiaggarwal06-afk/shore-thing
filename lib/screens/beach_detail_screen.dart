@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/beach.dart';
-import '../models/beach_photo.dart';
 import '../widgets/brand_sheet.dart';
 import '../widgets/forecast_strip.dart';
 import '../widgets/photo_gallery.dart';
