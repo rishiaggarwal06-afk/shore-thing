@@ -23,6 +23,22 @@ If you'd rather not hear from us, reply "no thanks" and we won't email again.
 
 `mail_merge.gs` sends this version. Shortlist the businesses first with `make_shortlist.py`.
 
+**Follow-up** (sent once by `sendFollowUps`, 5 days later, only to businesses that haven't replied):
+
+> Hi {{business}} team,
+>
+> Just bringing this back to the top of your inbox: would you like {{business}} featured on the
+> {{beach}} page of Shore Thing, our free beach app? A yes or no is perfect, and either answer helps.
+>
+> Thanks, Rishi · Shore Thing · shorethingva26@gmail.com · {{address}}
+> If you'd rather not hear from us, reply "no thanks" and we won't email again.
+
+Before sending, check the facts in the email are still true: the user count (43) and
+"in App Store review" (change it to "now on the App Store" once approved).
+
+Script functions, in order: `testToMyself` → `sendBatch` → `checkReplies` (every day or two)
+→ `sendFollowUps` (after 5 days) → `summary` (numbers for the pitch deck).
+
 ---
 
 # Earlier: two email versions (A/B test)
