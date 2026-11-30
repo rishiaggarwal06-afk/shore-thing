@@ -1,4 +1,31 @@
-# Partner outreach: two email versions (A/B test)
+# Partner outreach
+
+## Current email (Nov 30): short, no price, one version for everyone
+
+**Subject:** Featuring {{business}} on the {{beach}} page of our beach app?
+
+Hi {{business}} team,
+
+I'm Rishi, a student at the University of Virginia. My team built Shore Thing, a free iPhone
+app that helps people plan a beach day: fees, lifeguards, parking, a live 7-day forecast and
+what's nearby, for 50 beaches in 12 regions, including {{beach}}. 43 people are using it, and
+it's now in App Store review.
+
+We're adding a "Local spots" section to each beach page so visitors can find places like
+yours. Would you like {{business}} featured on the {{beach}} page? A one-word reply is perfect.
+
+Thanks,
+Rishi
+Shore Thing · shorethingva26@gmail.com
+{{address}}
+
+If you'd rather not hear from us, reply "no thanks" and we won't email again.
+
+`mail_merge.gs` sends this version. Shortlist the businesses first with `make_shortlist.py`.
+
+---
+
+# Earlier: two email versions (A/B test)
 
 Goal: find out whether local beach businesses want to be featured in Shore Thing, and
 whether a $12/month price changes the answer. Same email to both groups, except group B
