@@ -11,6 +11,7 @@ import '../models/month_conditions.dart';
 import '../services/beach_of_the_week.dart';
 import '../services/beach_scope.dart';
 import '../services/best_this_month.dart';
+import '../services/directions.dart';
 import '../services/navigation_requests.dart';
 import '../widgets/beach_scene.dart';
 import '../widgets/brand.dart';
@@ -63,6 +64,8 @@ class HomeScreen extends StatelessWidget {
                         Semantics(header: true, child: Text('Where to today?', style: Brand.title(30))),
                         const SizedBox(height: 14),
                         const _SearchBox(),
+                        const SizedBox(height: 10),
+                        const _QuickButtons(),
                       ],
                     ),
                   ),
@@ -71,9 +74,14 @@ class HomeScreen extends StatelessWidget {
                   const _SectionTitle('What are you in the mood for?', 'Opens the map with just those beaches'),
                   _Pad(child: _ActivityGrid(filters: activities)),
                   const SizedBox(height: 22),
-                  _Pad(child: _MapCard(count: repo.beaches.length, regions: repo.regions.length)),
+                  _Pad(
+                    child: _MapCard(count: repo.beaches.length, regions: repo.regions.length),
+                  ),
                   if (best.isNotEmpty) ...[
-                    _SectionTitle('Best in ${monthNames[now.month - 1]}', 'Warm water, little rain, typical for this month'),
+                    _SectionTitle(
+                      'Best in ${monthNames[now.month - 1]}',
+                      'Warm water, little rain, typical for this month',
+                    ),
                     _BestRow(picks: best),
                   ],
                   _SectionTitle('Explore by region', '${repo.regions.length} regions so far'),
@@ -130,6 +138,76 @@ class _SectionTitle extends StatelessWidget {
           const SizedBox(height: 2),
           Text(subtitle, style: const TextStyle(fontSize: 14, color: Brand.inkSoft)),
         ],
+      ),
+    ),
+  );
+}
+
+/// Two buttons under the search box: "Surprise me" (a random beach on the map) and
+/// the "Find your beach" quiz. Side by side, or stacked when the text is very large.
+class _QuickButtons extends StatelessWidget {
+  const _QuickButtons();
+
+  static void surprise(BuildContext context) {
+    final all = BeachScope.of(context).beaches;
+    // Never the same beach twice in a row.
+    Beach pick;
+    do {
+      pick = all[_random.nextInt(all.length)];
+    } while (all.length > 1 && pick.slug == _lastSurprise);
+    _lastSurprise = pick.slug;
+    mapRequests.value = MapRequest(beach: pick.slug);
+    context.go('/map');
+  }
+
+  static final _random = math.Random();
+  static String? _lastSurprise;
+
+  @override
+  Widget build(BuildContext context) {
+    final big = MediaQuery.textScalerOf(context).scale(1) > 1.4;
+    final a = _button(context, Icons.casino_rounded, 'Surprise me', Brand.sunTint, () => surprise(context));
+    final b = _button(
+      context,
+      Icons.auto_awesome_rounded,
+      'Find your beach',
+      Brand.lagoonTint,
+      () => context.push('/quiz'),
+    );
+    return big
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, const SizedBox(height: 10), b])
+        : Row(
+            children: [
+              Expanded(child: a),
+              const SizedBox(width: 10),
+              Expanded(child: b),
+            ],
+          );
+  }
+
+  Widget _button(BuildContext context, IconData icon, String label, Color tint, VoidCallback onTap) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Ink(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          decoration: Brand.card(color: tint, shadow: 2, radius: 16),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 20, color: Brand.ink),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800)),
+              ),
+            ],
+          ),
+        ),
       ),
     ),
   );
@@ -285,12 +363,7 @@ class _WeekCard extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               if (photo != null)
-                Image.asset(
-                  photo.asset,
-                  fit: BoxFit.cover,
-                  cacheWidth: 1200,
-                  errorBuilder: (_, _, _) => _scene(b),
-                )
+                Image.asset(photo.asset, fit: BoxFit.cover, cacheWidth: 1200, errorBuilder: (_, _, _) => _scene(b))
               else
                 _scene(b),
               // Fade to dark at the bottom so white text reads on any photo.
@@ -304,20 +377,40 @@ class _WeekCard extends StatelessWidget {
                   ),
                 ),
               ),
+              // Top: the "Beach of the week" badge on the left, Directions on the right.
+              // Both shrink a little rather than overlap at big text sizes.
               Positioned(
                 left: 14,
+                right: 14,
                 top: 14,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: Brand.card(color: Brand.orange, shadow: 2, radius: 999),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.wb_sunny_rounded, size: 16, color: Brand.ink),
-                      SizedBox(width: 6),
-                      Text('Beach of the week', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-                    ],
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: Brand.card(color: Brand.orange, shadow: 2, radius: 999),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.wb_sunny_rounded, size: 16, color: Brand.ink),
+                              SizedBox(width: 6),
+                              Text('Beach of the week', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: DirectionsButton(beach: b, onDark: true, small: true),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Positioned(
@@ -375,16 +468,28 @@ class _WeekCard extends StatelessWidget {
     );
   }
 
-  static Widget _scene(Beach b) => FittedBox(
-    fit: BoxFit.cover,
-    child: SizedBox(width: 600, child: BeachScene(palette: b.color, view: 0, label: b.name)),
+  static Widget _scene(Beach b) => ClipRect(
+    child: FittedBox(
+      fit: BoxFit.cover,
+      child: SizedBox(
+        width: 600,
+        child: BeachScene(palette: b.color, view: 0, label: b.name),
+      ),
+    ),
   );
 }
 
 /// "THE PRASLIN STAR" → "The Praslin star" (no shouty capitals in the design).
 /// Names and abbreviations in the taglines keep their capitals.
 String tagline(String s) {
-  const keep = {'LBI': 'LBI', 'USA': 'USA', 'PRASLIN': 'Praslin', 'SYDNEY': 'Sydney', 'KEYS': 'Keys', 'VICTORIAN': 'Victorian'};
+  const keep = {
+    'LBI': 'LBI',
+    'USA': 'USA',
+    'PRASLIN': 'Praslin',
+    'SYDNEY': 'Sydney',
+    'KEYS': 'Keys',
+    'VICTORIAN': 'Victorian',
+  };
   final words = s.split(' ');
   return [
     for (var i = 0; i < words.length; i++)
@@ -476,7 +581,10 @@ class _ActivityTile extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(filter.label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, height: 1.2)),
+                      Text(
+                        filter.label,
+                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, height: 1.2),
+                      ),
                       Text('$count beaches', style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
                     ],
                   ),
@@ -527,7 +635,10 @@ class _MapCard extends StatelessWidget {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Open map', style: TextStyle(color: Brand.ink, fontWeight: FontWeight.w800)),
+                      Text(
+                        'Open map',
+                        style: TextStyle(color: Brand.ink, fontWeight: FontWeight.w800),
+                      ),
                       SizedBox(width: 6),
                       Icon(Icons.arrow_forward_rounded, size: 18, color: Brand.ink),
                     ],
@@ -626,7 +737,11 @@ class _BestRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 104, width: w, child: _Thumb(beach: b)),
+                    SizedBox(
+                      height: 104,
+                      width: w,
+                      child: _Thumb(beach: b),
+                    ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
                       child: Text(
@@ -663,10 +778,16 @@ class _Thumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scene = FittedBox(
-      fit: BoxFit.cover,
-      child: SizedBox(width: 300, child: BeachScene(palette: beach.color, view: 1, label: beach.name)),
+    final scene = ClipRect(
+      child: FittedBox(
+        fit: BoxFit.cover,
+        child: SizedBox(
+          width: 300,
+          child: BeachScene(palette: beach.color, view: 1, label: beach.name),
+        ),
+      ),
     );
+
     if (beach.photos.isEmpty) return scene;
     return Image.asset(
       beach.photos.first.asset,

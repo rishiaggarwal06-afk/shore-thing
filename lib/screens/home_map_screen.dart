@@ -11,6 +11,7 @@ import '../models/beach_filter.dart';
 import '../services/beach_scope.dart';
 import '../services/map_tiles.dart';
 import '../services/best_this_month.dart';
+import '../services/directions.dart';
 import '../widgets/basemap_layers.dart';
 import '../widgets/beach_scene.dart';
 import '../services/navigation_requests.dart';
@@ -43,6 +44,10 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
   List<Beach> _cardOrder = const []; // the beaches the card swipes through
   bool _touched = false;
   bool _ready = false;
+
+  /// Zoomed in close (town level): the card then offers Directions.
+  bool _closeUp = false;
+  static const _closeUpZoom = 9.5; // town level (a hair under 10, so zooming in to 10 always counts)
 
   /// Space the awning + filter chips take at the top, and the cards/chips/credits at the bottom.
   double _topInset = 0, _bottomInset = 0;
@@ -144,6 +149,14 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
     } else if (r.region != null) {
       setState(() => _filter = BeachFilter.all);
       _setRegion(r.region);
+    } else if (r.beach != null) {
+      final b = BeachScope.of(context).bySlug(r.beach!);
+      if (b == null) return;
+      setState(() {
+        _filter = BeachFilter.all; // make sure its castle is showing
+        _region = null;
+      });
+      _select(b, zoom: 9);
     }
   }
 
@@ -230,7 +243,7 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
   }
 
   /// A castle was tapped: open its card and slide the map so the castle sits above it.
-  void _select(Beach b, {bool fromSwipe = false}) {
+  void _select(Beach b, {bool fromSwipe = false, double? zoom}) {
     final keepOrder = fromSwipe ? _cardOrder : null;
     setState(() {
       _selected = b;
@@ -245,9 +258,9 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Keep the zoom (at least close enough to see the coast) and slide the castle into the clear.
-      final zoom = math.max(_map.camera.zoom, 6.0);
-      final t = _fitTarget([b], maxZoom: zoom);
-      _flyTo(t.center, zoom);
+      final z = zoom ?? math.max(_map.camera.zoom, 6.0);
+      final t = _fitTarget([b], maxZoom: z);
+      _flyTo(t.center, z);
     });
   }
 
@@ -295,9 +308,11 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
                     minZoom: 1,
                     maxZoom: 18,
                     onTap: (_, _) => _closeCard(),
-                    interactionOptions: const InteractionOptions(
-                      flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-                    ),
+                    onPositionChanged: (camera, _) {
+                      final close = camera.zoom >= _closeUpZoom;
+                      if (close != _closeUp) setState(() => _closeUp = close);
+                    },
+                    interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
                     onMapReady: () => WidgetsBinding.instance.addPostFrameCallback((_) {
                       // Re-fit once the map knows its real size.
                       final t = _fitTarget(repo.beaches);
@@ -419,14 +434,13 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
                             child: PageView.builder(
                               controller: _cards,
                               // Swipe with a mouse too (web), not just a finger.
-                              scrollBehavior: ScrollConfiguration.of(context).copyWith(
-                                dragDevices: PointerDeviceKind.values.toSet(),
-                              ),
+                              scrollBehavior: ScrollConfiguration.of(context)
+                                  .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
                               itemCount: _cardOrder.length,
                               onPageChanged: (i) => _select(_cardOrder[i], fromSwipe: true),
                               itemBuilder: (context, i) => Padding(
                                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                                child: _BeachCard(beach: _cardOrder[i], onClose: _closeCard),
+                                child: _BeachCard(beach: _cardOrder[i], onClose: _closeCard, directions: _closeUp),
                               ),
                             ),
                           )
@@ -500,9 +514,7 @@ class _RegionBar extends StatelessWidget {
         onTap: tap,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: on
-              ? Brand.card(color: Brand.ink, shadow: 3, radius: 999)
-              : Brand.card(shadow: 3, radius: 999),
+          decoration: on ? Brand.card(color: Brand.ink, shadow: 3, radius: 999) : Brand.card(shadow: 3, radius: 999),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -525,14 +537,25 @@ class _RegionBar extends StatelessWidget {
 /// The card that slides up when you tap a castle: photo, name, place, this month's
 /// typical water and rain, and a "View beach" button. Swipe sideways for the next beach.
 class _BeachCard extends StatelessWidget {
-  const _BeachCard({required this.beach, required this.onClose});
+  const _BeachCard({required this.beach, required this.onClose, this.directions = false});
   final Beach beach;
   final VoidCallback onClose;
+
+  /// Show a Directions button too (only when zoomed in close on the map).
+  final bool directions;
 
   /// Card height: grows with the user's text size so nothing is cut off.
   static double heightFor(BuildContext context) {
     final t = MediaQuery.textScalerOf(context);
-    final text = t.scale(17) * 1.25 * 2 + 4 + t.scale(13.5) * 1.35 + 6 + t.scale(13.5) * 1.35 * (t.scale(1) > 1.2 ? 2 : 1) + 10 + t.scale(14) * 1.3 + 16;
+    final text =
+        t.scale(17) * 1.25 * 2 +
+        4 +
+        t.scale(13.5) * 1.35 +
+        6 +
+        t.scale(13.5) * 1.35 * (t.scale(1) > 1.2 ? 2 : 1) +
+        10 +
+        t.scale(14) * 1.3 +
+        16;
     return math.max(132.0, text + 24);
   }
 
@@ -556,9 +579,15 @@ class _BeachCard extends StatelessWidget {
               SizedBox(
                 width: 112,
                 child: photo == null
-                    ? FittedBox(
-                        fit: BoxFit.cover,
-                        child: SizedBox(width: 300, child: BeachScene(palette: b.color, view: 0, label: b.name)),
+                    ? ClipRect(
+                        // Keep the drawing inside its box (it's wider than the box before cropping).
+                        child: FittedBox(
+                          fit: BoxFit.cover,
+                          child: SizedBox(
+                            width: 300,
+                            child: BeachScene(palette: b.color, view: 0, label: b.name),
+                          ),
+                        ),
                       )
                     : Image.asset(
                         photo.asset,
@@ -597,15 +626,28 @@ class _BeachCard extends StatelessWidget {
                         ),
                       ],
                       const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                        decoration: Brand.card(color: Brand.ink, shadow: 0, radius: 999),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
+                      // Buttons scale down a little rather than spill out at big text sizes.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
                           children: [
-                            Text('View beach', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
-                            SizedBox(width: 4),
-                            Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                              decoration: Brand.card(color: Brand.ink, shadow: 0, radius: 999),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'View beach',
+                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+                                  ),
+                                  SizedBox(width: 4),
+                                  Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
+                                ],
+                              ),
+                            ),
+                            if (directions) ...[const SizedBox(width: 6), DirectionsButton(beach: b, small: true)],
                           ],
                         ),
                       ),
@@ -669,9 +711,7 @@ class _FilterBar extends StatelessWidget {
         onTap: () => onFilter(f),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: on
-              ? Brand.card(color: Brand.orange, shadow: 2, radius: 999)
-              : Brand.card(shadow: 3, radius: 999),
+          decoration: on ? Brand.card(color: Brand.orange, shadow: 2, radius: 999) : Brand.card(shadow: 3, radius: 999),
           child: Text(
             f.label,
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink),

@@ -2,6 +2,7 @@ import 'package:beach_finder/models/beach.dart';
 import 'package:beach_finder/services/beach_of_the_week.dart';
 import 'package:beach_finder/services/beach_repository.dart';
 import 'package:beach_finder/services/best_this_month.dart';
+import 'package:beach_finder/services/beach_quiz.dart';
 import 'package:beach_finder/screens/home_screen.dart';
 import 'package:beach_finder/services/climate_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,6 +93,26 @@ void main() {
     expect(rainWords(1), 'Dry');
     expect(rainWords(3), 'Some rain');
     expect(rainWords(8), 'Rainy');
+  });
+
+  test('quiz: answers steer the top 3', () async {
+    final repo = await BeachRepository.load();
+    final snorkel = matchBeaches(repo.beaches,
+        const QuizAnswers(vibe: Vibe.snorkel, crew: Crew.friends, month: 7, place: 'Anywhere'));
+    expect(snorkel, hasLength(3));
+    for (final m in snorkel) {
+      expect(m.beach.tags, contains('Snorkeling'));
+    }
+    final jersey = matchBeaches(repo.beaches,
+        const QuizAnswers(vibe: Vibe.boardwalk, crew: Crew.family, month: 7, place: 'USA'));
+    for (final m in jersey) {
+      expect(quizPlaces['USA'], contains(m.beach.region));
+    }
+    // Every place choice has beaches.
+    for (final place in quizPlaces.keys) {
+      expect(matchBeaches(repo.beaches, QuizAnswers(vibe: Vibe.calm, crew: Crew.solo, month: 1, place: place)),
+          isNotEmpty, reason: place);
+    }
   });
 
   test('taglines lose the capitals but keep names', () {

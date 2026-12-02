@@ -4,6 +4,7 @@ import 'package:beach_finder/main.dart';
 import 'package:beach_finder/services/beach_repository.dart';
 import 'package:beach_finder/screens/beach_detail_screen.dart';
 import 'package:beach_finder/screens/home_map_screen.dart';
+import 'package:beach_finder/screens/home_screen.dart';
 import 'package:beach_finder/widgets/wave_intro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,7 +32,7 @@ void main() {
     }
   });
 
-  for (final path in ['/', '/map', '/search', '/beach/asbury-park', '/beach/myrtle-beach']) {
+  for (final path in ['/', '/map', '/search', '/quiz', '/beach/asbury-park', '/beach/myrtle-beach']) {
     testWidgets('$path fits on an iPhone at large text sizes', (tester) async {
       final repo = (await tester.runAsync(BeachRepository.load))!;
       tester.view.physicalSize = const Size(390 * 3, 844 * 3);
@@ -76,13 +77,15 @@ void main() {
       await settle(tester);
       expect(find.text('Where to today?'), findsOneWidget);
       // The top of the first card (its "Beach of the week" badge), which is on screen even at big text sizes.
+      await tester.scrollUntilVisible(find.byType(PageView), 150, scrollable: find.byType(Scrollable).first);
+      await tester.pump();
       await tester.tapAt(tester.getTopLeft(find.byType(PageView)) + const Offset(60, 40));
       await settle(tester, 30); // tide transition
       expect(find.byType(BeachDetailScreen), findsOneWidget);
       await tester.tap(find.text('Back'));
       await settle(tester);
       expect(find.byType(BeachDetailScreen), findsNothing);
-      expect(find.text('Where to today?'), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
       expect(tester.takeException(), isNull, reason: 'text scale $scale');
     }
     tester.platformDispatcher.clearTextScaleFactorTestValue();
@@ -108,6 +111,28 @@ void main() {
     );
     expect(selectedChip, findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Quiz: four taps give three beaches, at normal and large text', (tester) async {
+    final repo = (await tester.runAsync(BeachRepository.load))!;
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    for (final scale in [1.0, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await tester.pumpWidget(ShoreThingApp(repo: repo, intro: false));
+      await settle(tester);
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).push('/quiz');
+      await settle(tester);
+      for (final answer in ['Snorkeling', 'Friends', 'Jul', 'Anywhere']) {
+        await tester.tap(find.text(answer));
+        await settle(tester, 5);
+      }
+      expect(find.text('Your top 3'), findsOneWidget);
+      expect(find.text('Best match'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'text scale $scale');
+    }
+    tester.platformDispatcher.clearTextScaleFactorTestValue();
   });
 
   testWidgets('wave intro plays over the map, then goes away', (tester) async {

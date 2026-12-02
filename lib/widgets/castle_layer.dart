@@ -39,10 +39,12 @@ class CastleLayer extends StatefulWidget {
 }
 
 class _CastleLayerState extends State<CastleLayer> with SingleTickerProviderStateMixin {
-  // Castles pop up one after another: 250ms + 140ms each, 550ms per pop.
+  // Castles pop up one after another (550ms per pop), all started within about 1.2 s
+  // however many beaches there are (it used to take 8 s with 50 beaches).
+  late final _step = math.min(140.0, 1200 / math.max(1, widget.beaches.length));
   late final _intro = AnimationController(
     vsync: this,
-    duration: Duration(milliseconds: 250 + widget.beaches.length * 140 + 550),
+    duration: Duration(milliseconds: (250 + widget.beaches.length * _step + 550).round()),
   );
 
   @override
@@ -63,7 +65,7 @@ class _CastleLayerState extends State<CastleLayer> with SingleTickerProviderStat
 
   double _pop(int i) {
     final ms = _intro.value * _intro.duration!.inMilliseconds;
-    final p = ((ms - 250 - i * 140) / 550).clamp(0.0, 1.0);
+    final p = ((ms - 250 - i * _step) / 550).clamp(0.0, 1.0);
     return const Cubic(.3, 1.7, .5, 1).transform(p);
   }
 

@@ -6,13 +6,16 @@ import 'package:flutter/foundation.dart';
 /// "open search with the keyboard up". The Map and Search tabs listen and act on them
 /// when they appear. (Keeping it out of the web address keeps addresses clean: just /map.)
 class MapRequest {
-  const MapRequest({this.filter, this.region});
+  const MapRequest({this.filter, this.region, this.beach});
 
   /// Label of a filter chip to switch on, e.g. "Snorkeling".
   final String? filter;
 
   /// Region id to fly to, e.g. "florida".
   final String? region;
+
+  /// Beach slug to fly to and open its card ("Surprise me", "Show on map").
+  final String? beach;
 }
 
 /// The latest request for the Map tab (null once the map has handled it).

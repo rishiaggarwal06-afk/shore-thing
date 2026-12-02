@@ -102,9 +102,23 @@ class _ForecastStripState extends State<ForecastStrip> {
               ],
             );
           }
+          final today = days.first;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Today's sun at a glance (times are the beach's own local time).
+              if (today.sunrise != null || today.sunset != null || today.uvIndex != null) ...[
+                Wrap(
+                  spacing: 18,
+                  runSpacing: 8,
+                  children: [
+                    if (today.sunrise != null) _mini(Icons.wb_twilight_rounded, 'Sunrise ${_time(today.sunrise!)}'),
+                    if (today.sunset != null) _mini(Icons.nights_stay_outlined, 'Sunset ${_time(today.sunset!)}'),
+                    if (today.uvIndex != null) _mini(Icons.wb_sunny_outlined, 'UV ${_uv(today.uvIndex!)}'),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 clipBehavior: Clip.none,

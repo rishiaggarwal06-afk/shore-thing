@@ -6,6 +6,7 @@ import 'screens/beach_detail_screen.dart';
 import 'screens/beach_not_found_screen.dart';
 import 'screens/home_map_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/quiz_screen.dart';
 import 'screens/search_screen.dart';
 import 'widgets/app_shell.dart';
 
@@ -13,6 +14,7 @@ import 'widgets/app_shell.dart';
 ///   /                     → Home (beaches of the week, activities, regions)
 ///   /map                  → the map
 ///   /search               → search beaches by name
+///   /quiz                 → "Find your beach" quiz (on top of the tabs)
 ///   /beach/asbury-park    → that beach's page
 ///   /beach/(anything else) → fuzzy search, or the "not one of ours (yet)" page
 ///
@@ -34,6 +36,7 @@ GoRouter buildRouter(BeachRepository repo) => GoRouter(
         ]),
       ],
     ),
+    GoRoute(path: '/quiz', pageBuilder: (_, _) => const NoTransitionPage(child: QuizScreen())),
     GoRoute(
       path: '/beach/:q',
       pageBuilder: (_, state) {
@@ -49,7 +52,7 @@ GoRouter buildRouter(BeachRepository repo) => GoRouter(
   // An address we don't know goes Home.
   redirect: (_, state) {
     final p = state.uri.path;
-    const known = ['/', '/map', '/search'];
+    const known = ['/', '/map', '/search', '/quiz'];
     if (known.contains(p) || p.startsWith('/beach/')) return null;
     return '/';
   },

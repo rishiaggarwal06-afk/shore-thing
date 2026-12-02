@@ -6,6 +6,7 @@ import '../widgets/forecast_strip.dart';
 import '../widgets/photo_gallery.dart';
 import '../services/beach_scope.dart';
 import '../services/climate_service.dart';
+import '../services/directions.dart';
 import '../widgets/brand.dart';
 import '../widgets/month_strip.dart';
 import '../widgets/site_chrome.dart';
@@ -88,6 +89,8 @@ class BeachDetailScreen extends StatelessWidget {
         children: [
           const SizedBox(height: 4),
           DetailHead(eyebrow: '${b.area} · ${repo.placeOf(b)}', title: b.name, text: b.description),
+          const SizedBox(height: 16),
+          DirectionsButton(beach: b),
           gap,
           _FactTiles(b),
           gap,
