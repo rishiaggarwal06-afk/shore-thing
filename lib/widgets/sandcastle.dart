@@ -39,18 +39,18 @@ class SandcastlePainter extends CustomPainter {
     canvas.translate(size.width / 2, size.height - 6 * s);
     canvas.scale(s);
 
-    final ink = Paint()..color = Brand.ink;
+    final ink = Paint()..color = Brand.mapInk; // castles keep dark outlines at night too
     // Shadow
     canvas.drawOval(
       Rect.fromCenter(center: const Offset(0, 1.5), width: 46, height: 8),
-      Paint()..color = Brand.ink.withValues(alpha: .2),
+      Paint()..color = Brand.mapInk.withValues(alpha: .2),
     );
     // Pole
     canvas.drawLine(
       const Offset(0, -33),
       const Offset(0, -46),
       Paint()
-        ..color = Brand.ink
+        ..color = Brand.mapInk
         ..strokeWidth = 1.8
         ..strokeCap = StrokeCap.round,
     );
@@ -72,7 +72,7 @@ class SandcastlePainter extends CustomPainter {
     canvas.drawPath(
       flag,
       Paint()
-        ..color = Brand.ink
+        ..color = Brand.mapInk
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.3
         ..strokeJoin = StrokeJoin.round,
@@ -83,7 +83,7 @@ class SandcastlePainter extends CustomPainter {
     canvas.drawPath(
       _bodyPath,
       Paint()
-        ..color = Brand.ink
+        ..color = Brand.mapInk
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3.4
         ..strokeJoin = StrokeJoin.round,
@@ -113,7 +113,7 @@ class SandcastlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(SandcastlePainter old) => old.flagWave != flagWave;
+  bool shouldRepaint(SandcastlePainter old) => true; // the flag waves, and colours can change (night mode)
 }
 
 /// A tappable castle with its name tag (or a count badge for a cluster).
@@ -238,7 +238,7 @@ class _SandcastleMarkerState extends State<SandcastleMarker> with SingleTickerPr
                           ),
                           child: Text(
                             '${widget.count}',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, height: 1),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, height: 1, color: Brand.onAccent),
                           ),
                         ),
                       ),
@@ -269,4 +269,4 @@ class _SandcastleMarkerState extends State<SandcastleMarker> with SingleTickerPr
   }
 }
 
-const castleLabelStyle = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, height: 1.5, color: Brand.ink);
+const castleLabelStyle = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, height: 1.5, color: Brand.mapInk);
