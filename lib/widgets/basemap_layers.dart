@@ -24,11 +24,11 @@ class _BasemapLayersState extends State<BasemapLayers> {
       if (!mounted) return;
       setState(() {
         _land = [
-          for (final r in m.land) Polygon(points: r, color: Brand.sand, borderColor: Brand.ink, borderStrokeWidth: 1.2),
+          for (final r in m.land) Polygon(points: r, color: Brand.sand, borderColor: Brand.mapInk, borderStrokeWidth: 1.2),
         ];
         _states = [
           for (final r in m.states)
-            Polygon(points: r, color: Brand.sand, borderColor: Brand.ink.withValues(alpha: .45), borderStrokeWidth: .8),
+            Polygon(points: r, color: Brand.sand, borderColor: Brand.mapInk.withValues(alpha: .45), borderStrokeWidth: .8),
         ];
         _map = m;
       });
@@ -97,13 +97,14 @@ class _Labels extends StatelessWidget {
     return Stack(clipBehavior: Clip.none, children: children);
   }
 
-  static const _halo = [Shadow(color: Brand.paper, blurRadius: 3), Shadow(color: Brand.paper, blurRadius: 3)];
+  // Map names stay dark ink with a cream halo, day and night (they sit on the sand).
+  static const _halo = [Shadow(color: Color(0xFFF7F3EA), blurRadius: 3), Shadow(color: Color(0xFFF7F3EA), blurRadius: 3)];
   static const _countryStyle = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.2,
-    color: Brand.ink,
+    color: Brand.mapInk,
     shadows: _halo,
   );
-  static const _stateStyle = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Brand.ink, shadows: _halo);
+  static const _stateStyle = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Brand.mapInk, shadows: _halo);
 }

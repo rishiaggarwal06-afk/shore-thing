@@ -5,6 +5,10 @@ import 'package:beach_finder/services/beach_repository.dart';
 import 'package:beach_finder/screens/beach_detail_screen.dart';
 import 'package:beach_finder/screens/home_map_screen.dart';
 import 'package:beach_finder/screens/home_screen.dart';
+import 'package:beach_finder/screens/settings_screen.dart';
+import 'package:beach_finder/services/settings_service.dart';
+import 'package:beach_finder/widgets/brand.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:beach_finder/widgets/wave_intro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,7 +36,7 @@ void main() {
     }
   });
 
-  for (final path in ['/', '/map', '/search', '/quiz', '/beach/asbury-park', '/beach/myrtle-beach']) {
+  for (final path in ['/', '/map', '/search', '/quiz', '/settings', '/beach/asbury-park', '/beach/myrtle-beach']) {
     testWidgets('$path fits on an iPhone at large text sizes', (tester) async {
       final repo = (await tester.runAsync(BeachRepository.load))!;
       tester.view.physicalSize = const Size(390 * 3, 844 * 3);
@@ -133,6 +137,31 @@ void main() {
       expect(tester.takeException(), isNull, reason: 'text scale $scale');
     }
     tester.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+
+  testWidgets('Settings: choosing Dark switches every screen to night colours', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final repo = (await tester.runAsync(BeachRepository.load))!;
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(() => SettingsService.instance.appearance.value = Appearance.automatic);
+    await tester.pumpWidget(ShoreThingApp(repo: repo, intro: false));
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Settings'));
+    await settle(tester);
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    await tester.tap(find.text('Dark'));
+    await settle(tester);
+    expect(Brand.dark, isTrue);
+    expect(find.byType(SettingsScreen), findsOneWidget); // still on the same page
+    final bg = tester.widget<Scaffold>(find.descendant(of: find.byType(SettingsScreen), matching: find.byType(Scaffold)));
+    expect(bg.backgroundColor ?? Theme.of(tester.element(find.byType(SettingsScreen))).scaffoldBackgroundColor,
+        Brand.paper);
+    await tester.tap(find.text('Light'));
+    await settle(tester);
+    expect(Brand.dark, isFalse);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('wave intro plays over the map, then goes away', (tester) async {

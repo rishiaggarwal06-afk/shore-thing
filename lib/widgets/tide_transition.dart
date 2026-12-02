@@ -33,7 +33,7 @@ void openBeach(BuildContext context, String query) {
 
 bool _tiding = false;
 
-const _colors = [Color(0xFFBFEEF5), Color(0xFF6FD3E3), Brand.ocean];
+const _colors = [Color(0xFFBFEEF5), Color(0xFF6FD3E3), Color(0xFF2E8C99)];
 
 // Timings from the prototype (milliseconds).
 const _stagger = 120, _riseMs = 700, _holdMs = 350, _fallMs = 850;
@@ -139,7 +139,7 @@ class _Layer extends StatelessWidget {
               padding: const EdgeInsets.all(24),
               child: Text(label!,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontFamily: Brand.font, fontFamilyFallback: Brand.fontFallback, color: Brand.paper, fontSize: 42, fontWeight: FontWeight.w900, decoration: TextDecoration.none)),
             ),
           ),

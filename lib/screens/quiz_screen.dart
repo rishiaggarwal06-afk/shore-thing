@@ -187,7 +187,7 @@ class _Question extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Find your beach', style: Brand.eyebrow),
+            Text('Find your beach', style: Brand.eyebrow),
             const SizedBox(height: 4),
             Semantics(header: true, child: Text(title, style: Brand.title(30))),
             const SizedBox(height: 18),
@@ -216,11 +216,11 @@ class _Question extends StatelessWidget {
                               children: [
                                 Text(o.label, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
                                 if (o.detail != null)
-                                  Text(o.detail!, style: const TextStyle(fontSize: 14, color: Brand.inkSoft)),
+                                  Text(o.detail!, style: TextStyle(fontSize: 14, color: Brand.inkSoft)),
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
+                          Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
                         ],
                       ),
                     ),
@@ -248,7 +248,7 @@ class _MonthQuestion extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Find your beach', style: Brand.eyebrow),
+            Text('Find your beach', style: Brand.eyebrow),
             const SizedBox(height: 4),
             Semantics(header: true, child: Text('When are you going?', style: Brand.title(30))),
             const SizedBox(height: 18),
@@ -278,11 +278,11 @@ class _MonthQuestion extends StatelessWidget {
       onTap: () => onPick(m),
       child: Ink(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-        decoration: Brand.card(color: current ? Brand.sunTint : Colors.white, shadow: 2.5, radius: 16),
+        decoration: Brand.card(color: current ? Brand.sunTint : Brand.surface, shadow: 2.5, radius: 16),
         child: Column(
           children: [
             Text(monthNames[m - 1].substring(0, 3), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            Text(current ? 'Now' : ' ', style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
+            Text(current ? 'Now' : ' ', style: TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
           ],
         ),
       ),
@@ -319,8 +319,8 @@ class _Results extends StatelessWidget {
               Center(
                 child: TextButton.icon(
                   onPressed: onRestart,
-                  icon: const Icon(Icons.refresh_rounded, color: Brand.ocean),
-                  label: const Text(
+                  icon: Icon(Icons.refresh_rounded, color: Brand.ocean),
+                  label: Text(
                     'Take the quiz again',
                     style: TextStyle(fontWeight: FontWeight.w800, color: Brand.ocean, fontSize: 15),
                   ),
@@ -373,7 +373,7 @@ class _ResultCard extends StatelessWidget {
                     decoration: Brand.card(color: rank == 1 ? Brand.orange : Colors.white, shadow: 2, radius: 999),
                     child: Text(
                       rank == 1 ? 'Best match' : '#$rank',
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
+                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: Brand.onAccent),
                     ),
                   ),
                 ),
@@ -404,7 +404,7 @@ class _ResultCard extends StatelessWidget {
               children: [
                 Text(b.name, style: Brand.title(22)),
                 const SizedBox(height: 2),
-                Text('${b.area} · $place', style: const TextStyle(fontSize: 14, color: Brand.inkSoft)),
+                Text('${b.area} · $place', style: TextStyle(fontSize: 14, color: Brand.inkSoft)),
                 if (match.reasons.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   Wrap(
@@ -462,10 +462,10 @@ class _ResultCard extends StatelessWidget {
           children: [
             Text(
               label,
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: dark ? Colors.white : Brand.ink),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: dark ? Brand.onInk : Brand.ink),
             ),
             const SizedBox(width: 6),
-            Icon(icon, size: 18, color: dark ? Colors.white : Brand.ink),
+            Icon(icon, size: 18, color: dark ? Brand.onInk : Brand.ink),
           ],
         ),
       ),

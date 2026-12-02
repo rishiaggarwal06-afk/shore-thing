@@ -35,11 +35,15 @@ class DirectionsButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.directions_rounded, size: small ? 16 : 18, color: Brand.ocean),
+              Icon(Icons.directions_rounded, size: small ? 16 : 18, color: onDark ? const Color(0xFF2E8C99) : Brand.ocean),
               const SizedBox(width: 5),
               Text(
                 'Directions',
-                style: TextStyle(fontSize: small ? 13.5 : 15, fontWeight: FontWeight.w800, color: Brand.ink),
+                style: TextStyle(
+                  fontSize: small ? 13.5 : 15,
+                  fontWeight: FontWeight.w800,
+                  color: onDark ? Brand.onAccent : Brand.ink, // white pill: dark text, day and night
+                ),
               ),
             ],
           ),

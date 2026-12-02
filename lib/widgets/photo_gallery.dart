@@ -40,7 +40,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          decoration: widget.edgeToEdge ? const BoxDecoration(color: Brand.sand) : Brand.card(shadow: 6, radius: 22),
+          decoration: widget.edgeToEdge ? BoxDecoration(color: Brand.sand) : Brand.card(shadow: 6, radius: 22),
           clipBehavior: Clip.antiAlias,
           child: AspectRatio(
             aspectRatio: phone ? 4 / 3 : (widget.edgeToEdge ? 21 / 9 : 16 / 9),
@@ -92,7 +92,7 @@ class _PhotoGalleryState extends State<PhotoGallery> {
                   ),
                 // "Expand" hint, bottom-right.
                 if (photos.isNotEmpty)
-                  const Positioned(
+                  Positioned(
                     right: 8,
                     bottom: 8,
                     child: IgnorePointer(

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'router.dart';
 import 'services/beach_repository.dart';
 import 'services/beach_scope.dart';
+import 'services/settings_service.dart';
 import 'widgets/brand.dart';
 import 'widgets/wave_intro.dart';
 
@@ -14,30 +15,75 @@ Future<void> main() async {
   // HASH_URLS=true keeps addresses after a # (needed when hosted inside another page).
   if (!const bool.fromEnvironment('HASH_URLS')) usePathUrlStrategy();
   final repo = await BeachRepository.load();
+  await SettingsService.instance.load(); // Light / Dark / Automatic, saved on the phone
   runApp(ShoreThingApp(repo: repo));
 }
 
-class ShoreThingApp extends StatelessWidget {
-  ShoreThingApp({super.key, required this.repo, this.intro = true}) : _router = buildRouter(repo);
+class ShoreThingApp extends StatefulWidget {
+  ShoreThingApp({super.key, required this.repo, this.intro = true}) : router = buildRouter(repo);
 
   final BeachRepository repo;
-  final GoRouter _router;
+  final GoRouter router;
 
   /// Play the wave intro on top of the first screen (tests turn it off).
   final bool intro;
 
   @override
-  Widget build(BuildContext context) => BeachScope(
-    repo: repo,
-    child: MaterialApp.router(
-      title: 'Shore Thing',
-      debugShowCheckedModeBanner: false,
-      theme: Brand.theme(),
-      routerConfig: _router,
-      // The wave intro covers the app for its first 3 seconds while the map loads underneath.
-      builder: (context, child) => intro ? _IntroGate(child: child!) : child!,
-    ),
-  );
+  State<ShoreThingApp> createState() => _ShoreThingAppState();
+}
+
+/// Picks day or night colours: the Settings choice, or the iPhone's own Dark Mode when
+/// the choice is "Automatic". Listens for both changing while the app is open.
+class _ShoreThingAppState extends State<ShoreThingApp> with WidgetsBindingObserver {
+  final _settings = SettingsService.instance.appearance;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _settings.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _settings.removeListener(_changed);
+    super.dispose();
+  }
+
+  // The iPhone switched Light/Dark (e.g. automatic at sunset).
+  @override
+  void didChangePlatformBrightness() => _changed();
+
+  void _changed() => setState(() {});
+
+  bool get _dark => switch (_settings.value) {
+    Appearance.dark => true,
+    Appearance.light => false,
+    Appearance.automatic =>
+      WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    Brand.dark = _dark;
+    return BeachScope(
+      repo: widget.repo,
+      child: MaterialApp.router(
+        title: 'Shore Thing',
+        debugShowCheckedModeBanner: false,
+        theme: Brand.theme(),
+        routerConfig: widget.router,
+        // The wave intro covers the app for its first 3 seconds while the map loads underneath.
+        // KeyedSubtree: when day/night switches, every screen is rebuilt with the new colours
+        // (the page you're on stays open).
+        builder: (context, child) {
+          final page = KeyedSubtree(key: ValueKey(Brand.dark), child: child!);
+          return widget.intro ? _IntroGate(child: page) : page;
+        },
+      ),
+    );
+  }
 }
 
 /// Shows [WaveIntro] over the app once, then removes it.

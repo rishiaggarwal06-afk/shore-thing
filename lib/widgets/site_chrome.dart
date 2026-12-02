@@ -9,8 +9,8 @@ import 'brand_sheet.dart';
 /// "shore thing" wordmark. Tapping it goes home.
 /// [onStripes]: sits on the striped awning, so it gets a cream pill behind it.
 class Logo extends StatelessWidget {
-  const Logo({super.key, this.color = Brand.ink, this.onStripes = false});
-  final Color color;
+  const Logo({super.key, this.color, this.onStripes = false});
+  final Color? color;
   final bool onStripes;
 
   @override
@@ -18,9 +18,9 @@ class Logo extends StatelessWidget {
     final text = Text.rich(
       TextSpan(children: [
         const TextSpan(text: 'shore '),
-        TextSpan(text: 'thing', style: TextStyle(color: color == Brand.ink ? Brand.ocean : color)),
+        TextSpan(text: 'thing', style: TextStyle(color: color ?? Brand.ocean)),
       ]),
-      style: Brand.title(onStripes ? 22 : 26, color: color).copyWith(height: 1),
+      style: Brand.title(onStripes ? 22 : 26, color: color ?? Brand.ink).copyWith(height: 1),
     );
     return Semantics(
       label: 'Shore Thing home',
@@ -84,7 +84,7 @@ class _AwningPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final body = size.height - scallop;
     if (!see) canvas.drawRect(Offset.zero & size, Paint()..color = Brand.paper);
-    final colors = [Brand.ocean, const Color(0xFFFDFBF6)];
+    final colors = [Brand.awningTeal, Brand.awningCream];
     var i = 0;
     for (var x = 0.0; x < size.width; x += stripe, i++) {
       final p = Paint()..color = colors[i % 2];
@@ -159,6 +159,27 @@ class HomeButton extends StatelessWidget {
   }
 }
 
+/// Small round gear button that opens Settings.
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Settings',
+    excludeSemantics: true,
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: () => context.push('/settings'),
+      child: Container(
+        padding: const EdgeInsets.all(9),
+        decoration: Brand.card(color: Brand.paper, shadow: 2, radius: 999),
+        child: Icon(Icons.settings_rounded, size: 22, color: Brand.ink),
+      ),
+    ),
+  );
+}
+
 /// Opens the search page.
 class SearchButton extends StatelessWidget {
   const SearchButton({super.key});
@@ -178,7 +199,7 @@ class SiteFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Brand.teal))),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: Brand.teal))),
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: PageWidth(
           vertical: 14,
@@ -187,7 +208,7 @@ class SiteFooter extends StatelessWidget {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text('Conditions change: check with lifeguards before you swim.',
+              Text('Conditions change: check with lifeguards before you swim.',
                   style: TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
               Semantics(
                 button: true,

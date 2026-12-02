@@ -85,7 +85,7 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Scaffold(
         body: Column(
           children: [
-            const TopBar(leading: Logo(onStripes: true)),
+            TopBar(leading: Logo(onStripes: true)),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.only(bottom: 24),
@@ -105,17 +105,17 @@ class _SearchScreenState extends State<SearchScreen> {
                             maxLength: 100,
                             onSubmitted: (_) => _submit(results),
                             textInputAction: TextInputAction.search,
-                            style: const TextStyle(fontSize: 18, color: Brand.ink),
+                            style: TextStyle(fontSize: 18, color: Brand.ink),
                             decoration: InputDecoration(
                               hintText: 'Beach, town or region',
                               counterText: '',
                               border: InputBorder.none,
-                              prefixIcon: const Icon(Icons.search_rounded, color: Brand.ink),
+                              prefixIcon: Icon(Icons.search_rounded, color: Brand.ink),
                               suffixIcon: query.isEmpty
                                   ? null
                                   : IconButton(
                                       tooltip: 'Clear',
-                                      icon: const Icon(Icons.close_rounded, color: Brand.ink),
+                                      icon: Icon(Icons.close_rounded, color: Brand.ink),
                                       onPressed: _text.clear,
                                     ),
                               contentPadding: const EdgeInsets.symmetric(vertical: 16),

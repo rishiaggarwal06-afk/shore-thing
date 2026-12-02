@@ -159,14 +159,14 @@ class _FactTiles extends StatelessWidget {
               ),
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 13),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(bottom: BorderSide(color: Brand.teal)),
                 ),
                 child: Row(
                   children: [
                     Icon(icon, size: 22, color: Brand.ocean),
                     const SizedBox(width: 14),
-                    Text(title, style: const TextStyle(fontSize: 16, color: Brand.inkSoft)),
+                    Text(title, style: TextStyle(fontSize: 16, color: Brand.inkSoft)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -178,7 +178,7 @@ class _FactTiles extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    const Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
+                    Icon(Icons.chevron_right_rounded, color: Brand.inkSoft),
                   ],
                 ),
               ),
@@ -215,7 +215,7 @@ class _WhatsThere extends StatelessWidget {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(top: 1, right: 8),
                           child: Icon(Icons.check_circle_rounded, size: 20, color: Brand.ocean),
                         ),

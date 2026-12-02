@@ -202,8 +202,8 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
               Navigator.of(context).pop();
               _zoomToCluster(members, spreadPx);
             },
-            icon: const Icon(Icons.zoom_in_rounded, color: Brand.ocean),
-            label: const Text(
+            icon: Icon(Icons.zoom_in_rounded, color: Brand.ocean),
+            label: Text(
               'Zoom in on the map instead',
               style: TextStyle(fontWeight: FontWeight.w700, color: Brand.ocean),
             ),
@@ -351,7 +351,7 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
               top: 0,
               child: Column(
                 children: [
-                  const TopBar(leading: Logo(onStripes: true), overMap: true),
+                  TopBar(leading: Logo(onStripes: true), overMap: true),
                   _FilterBar(
                     phone: phone,
                     filters: [
@@ -379,7 +379,7 @@ class _HomeMapScreenState extends State<HomeMapScreen> with SingleTickerProvider
                 child: Center(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    decoration: Brand.card(color: Colors.white, shadow: 3),
+                    decoration: Brand.card(shadow: 3),
                     child: Text(
                       'None of our beaches are listed for “${_filter.label}” yet.',
                       style: const TextStyle(fontWeight: FontWeight.w700),
@@ -519,12 +519,12 @@ class _RegionBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 16, color: on ? Colors.white : Brand.ink),
+                Icon(icon, size: 16, color: on ? Brand.onInk : Brand.ink),
                 const SizedBox(width: 5),
               ],
               Text(
                 label,
-                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Colors.white : Brand.ink),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Brand.onInk : Brand.ink),
               ),
             ],
           ),
@@ -594,7 +594,7 @@ class _BeachCard extends StatelessWidget {
                         fit: BoxFit.cover,
                         cacheWidth: 300,
                         excludeFromSemantics: true,
-                        errorBuilder: (_, _, _) => const ColoredBox(color: Brand.sand),
+                        errorBuilder: (_, _, _) => ColoredBox(color: Brand.sand),
                       ),
               ),
               Expanded(
@@ -614,7 +614,7 @@ class _BeachCard extends StatelessWidget {
                         repo.placeOf(b),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13.5, color: Brand.inkSoft),
+                        style: TextStyle(fontSize: 13.5, color: Brand.inkSoft),
                       ),
                       if (m != null) ...[
                         const SizedBox(height: 4),
@@ -622,7 +622,7 @@ class _BeachCard extends StatelessWidget {
                           '${m.month}: water ${m.waterF}°F · ${rainWords(m.rainIn).toLowerCase()}',
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13.5, color: Brand.ocean, fontWeight: FontWeight.w700),
+                          style: TextStyle(fontSize: 13.5, color: Brand.ocean, fontWeight: FontWeight.w700),
                         ),
                       ],
                       const Spacer(),
@@ -635,15 +635,15 @@ class _BeachCard extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                               decoration: Brand.card(color: Brand.ink, shadow: 0, radius: 999),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Text(
                                     'View beach',
-                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+                                    style: TextStyle(color: Brand.onInk, fontWeight: FontWeight.w800, fontSize: 14),
                                   ),
                                   SizedBox(width: 4),
-                                  Icon(Icons.arrow_forward_rounded, size: 16, color: Colors.white),
+                                  Icon(Icons.arrow_forward_rounded, size: 16, color: Brand.onInk),
                                 ],
                               ),
                             ),
@@ -660,7 +660,7 @@ class _BeachCard extends StatelessWidget {
                 child: IconButton(
                   tooltip: 'Close',
                   onPressed: onClose,
-                  icon: const Icon(Icons.close_rounded, color: Brand.inkSoft, size: 20),
+                  icon: Icon(Icons.close_rounded, color: Brand.inkSoft, size: 20),
                 ),
               ),
             ],
@@ -714,7 +714,7 @@ class _FilterBar extends StatelessWidget {
           decoration: on ? Brand.card(color: Brand.orange, shadow: 2, radius: 999) : Brand.card(shadow: 3, radius: 999),
           child: Text(
             f.label,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.ink),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: on ? Brand.onAccent : Brand.ink),
           ),
         ),
       ),

@@ -90,7 +90,7 @@ class _ForecastStripState extends State<ForecastStrip> {
                   spacing: 8,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    const Text('Live forecast unavailable right now.',
+                    Text('Live forecast unavailable right now.',
                         style: TextStyle(fontSize: 13, color: Brand.inkSoft)),
                     InkWell(
                       onTap: _retry,
@@ -278,7 +278,7 @@ class _WaitingState extends State<_Waiting> {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Row(children: [
-          const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Brand.ink)),
+          SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3, color: Brand.ink)),
           const SizedBox(width: 12),
           Flexible(
             child: Text(

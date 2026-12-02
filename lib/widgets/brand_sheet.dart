@@ -54,7 +54,7 @@ Future<void> showBrandSheet(BuildContext context, {required String title, String
                       ),
                       IconButton(
                         tooltip: 'Close',
-                        icon: const Icon(Icons.close_rounded, color: Brand.ink),
+                        icon: Icon(Icons.close_rounded, color: Brand.ink),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],
@@ -80,7 +80,7 @@ class SheetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(vertical: 10),
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       border: Border(bottom: BorderSide(color: Brand.teal, width: 1.5)),
     ),
     child: Row(

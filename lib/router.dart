@@ -8,6 +8,7 @@ import 'screens/home_map_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/quiz_screen.dart';
 import 'screens/search_screen.dart';
+import 'screens/settings_screen.dart';
 import 'widgets/app_shell.dart';
 
 /// Web addresses:
@@ -15,6 +16,7 @@ import 'widgets/app_shell.dart';
 ///   /map                  → the map
 ///   /search               → search beaches by name
 ///   /quiz                 → "Find your beach" quiz (on top of the tabs)
+///   /settings             → Settings: Light / Dark / Automatic, About (gear icon on Home)
 ///   /beach/asbury-park    → that beach's page
 ///   /beach/(anything else) → fuzzy search, or the "not one of ours (yet)" page
 ///
@@ -36,6 +38,7 @@ GoRouter buildRouter(BeachRepository repo) => GoRouter(
         ]),
       ],
     ),
+    GoRoute(path: '/settings', pageBuilder: (_, _) => const NoTransitionPage(child: SettingsScreen())),
     GoRoute(path: '/quiz', pageBuilder: (_, _) => const NoTransitionPage(child: QuizScreen())),
     GoRoute(
       path: '/beach/:q',
@@ -52,7 +55,7 @@ GoRouter buildRouter(BeachRepository repo) => GoRouter(
   // An address we don't know goes Home.
   redirect: (_, state) {
     final p = state.uri.path;
-    const known = ['/', '/map', '/search', '/quiz'];
+    const known = ['/', '/map', '/search', '/quiz', '/settings'];
     if (known.contains(p) || p.startsWith('/beach/')) return null;
     return '/';
   },

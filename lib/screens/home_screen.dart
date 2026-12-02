@@ -49,7 +49,7 @@ class HomeScreen extends StatelessWidget {
       child: Scaffold(
         body: Column(
           children: [
-            const TopBar(leading: Logo(onStripes: true)),
+            TopBar(leading: Logo(onStripes: true), trailing: SettingsButton()),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.only(bottom: 28),
@@ -136,7 +136,7 @@ class _SectionTitle extends StatelessWidget {
         children: [
           Semantics(header: true, child: Text(title, style: Brand.title(22))),
           const SizedBox(height: 2),
-          Text(subtitle, style: const TextStyle(fontSize: 14, color: Brand.inkSoft)),
+          Text(subtitle, style: TextStyle(fontSize: 14, color: Brand.inkSoft)),
         ],
       ),
     ),
@@ -231,7 +231,7 @@ class _SearchBox extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         decoration: Brand.card(shadow: 3, radius: 16),
-        child: const Row(
+        child: Row(
           children: [
             Icon(Icons.search_rounded, color: Brand.ink),
             SizedBox(width: 10),
@@ -392,12 +392,15 @@ class _WeekCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: Brand.card(color: Brand.orange, shadow: 2, radius: 999),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.wb_sunny_rounded, size: 16, color: Brand.ink),
+                              Icon(Icons.wb_sunny_rounded, size: 16, color: Brand.onAccent),
                               SizedBox(width: 6),
-                              Text('Beach of the week', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                              Text(
+                                'Beach of the week',
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Brand.onAccent),
+                              ),
                             ],
                           ),
                         ),
@@ -499,7 +502,7 @@ String tagline(String s) {
 }
 
 /// One icon and colour per activity filter.
-const _activityLook = {
+final _activityLook = {
   'Calm swimming': (Icons.pool_rounded, Brand.lagoonTint),
   'Snorkeling': (Icons.scuba_diving_rounded, Brand.sunTint),
   'Surf spots': (Icons.surfing_rounded, Brand.coralTint),
@@ -585,7 +588,7 @@ class _ActivityTile extends StatelessWidget {
                         filter.label,
                         style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, height: 1.2),
                       ),
-                      Text('$count beaches', style: const TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
+                      Text('$count beaches', style: TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
                     ],
                   ),
                 ),
@@ -632,7 +635,7 @@ class _MapCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                   decoration: Brand.card(color: Brand.paper, shadow: 2, radius: 999),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
@@ -661,7 +664,7 @@ class _IslandsPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final sand = Paint()..color = Brand.sand;
     final edge = Paint()
-      ..color = Brand.ink.withValues(alpha: .55)
+      ..color = Brand.mapInk.withValues(alpha: .55)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4;
     // Light ripples on the water.
@@ -757,7 +760,7 @@ class _BestRow extends StatelessWidget {
                         'Water ${m.waterF}°F · ${rainWords(m.rainIn)}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13, color: Brand.ocean, fontWeight: FontWeight.w700),
+                        style: TextStyle(fontSize: 13, color: Brand.ocean, fontWeight: FontWeight.w700),
                       ),
                     ),
                   ],
@@ -848,7 +851,7 @@ class _RegionRow extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
                       child: Text(
                         inRegion.length == 1 ? '1 beach' : '${inRegion.length} beaches',
-                        style: const TextStyle(fontSize: 13, color: Brand.inkSoft),
+                        style: TextStyle(fontSize: 13, color: Brand.inkSoft),
                       ),
                     ),
                   ],

@@ -40,7 +40,7 @@ class _TabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: Brand.surface,
       boxShadow: [BoxShadow(color: Brand.ink.withValues(alpha: .08), blurRadius: 12, offset: const Offset(0, -2))],
     ),
     child: SafeArea(
