@@ -145,7 +145,7 @@ void main() {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    addTearDown(() => SettingsService.instance.appearance.value = Appearance.automatic);
+    addTearDown(() => SettingsService.instance.appearance.value = Appearance.light);
     await tester.pumpWidget(ShoreThingApp(repo: repo, intro: false));
     await settle(tester);
     await tester.tap(find.bySemanticsLabel('Settings'));
