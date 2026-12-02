@@ -102,7 +102,7 @@ class _AwningPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_AwningPainter oldDelegate) => oldDelegate.see != see;
+  bool shouldRepaint(_AwningPainter oldDelegate) => true; // cheap, and colours can change (night mode)
 }
 
 class _Shrink extends StatelessWidget {

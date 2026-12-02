@@ -702,7 +702,7 @@ class _IslandsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_IslandsPainter old) => false;
+  bool shouldRepaint(_IslandsPainter old) => true; // colours can change (night mode)
 }
 
 /// "Best in (month)": small photo cards with the typical water temperature and rain.

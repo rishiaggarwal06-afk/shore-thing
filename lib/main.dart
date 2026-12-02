@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:go_router/go_router.dart';
 
@@ -34,8 +37,22 @@ class ShoreThingApp extends StatefulWidget {
 
 /// Picks day or night colours: the Settings choice, or the iPhone's own Dark Mode when
 /// the choice is "Automatic". Listens for both changing while the app is open.
-class _ShoreThingAppState extends State<ShoreThingApp> with WidgetsBindingObserver {
+class _ShoreThingAppState extends State<ShoreThingApp> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final _settings = SettingsService.instance.appearance;
+
+  // Smooth day/night switch: a snapshot of the screen as it was, faded out on top of the
+  // newly coloured screen (like the iPhone's own Dark Mode switch).
+  final _screen = GlobalKey();
+  ui.Image? _before;
+  late final _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 350))
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) {
+        setState(() {
+          _before?.dispose();
+          _before = null;
+        });
+      }
+    });
 
   @override
   void initState() {
@@ -48,6 +65,8 @@ class _ShoreThingAppState extends State<ShoreThingApp> with WidgetsBindingObserv
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _settings.removeListener(_changed);
+    _fade.dispose();
+    _before?.dispose();
     super.dispose();
   }
 
@@ -55,13 +74,35 @@ class _ShoreThingAppState extends State<ShoreThingApp> with WidgetsBindingObserv
   @override
   void didChangePlatformBrightness() => _changed();
 
-  void _changed() => setState(() {});
+  void _changed() {
+    if (_dark != Brand.dark && !MediaQuery.disableAnimationsOf(context)) {
+      // Photograph the screen before the colours change, then fade that photo away.
+      final boundary = _screen.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (boundary != null && boundary.hasSize) {
+        try {
+          _before?.dispose();
+          _before = boundary.toImageSync(pixelRatio: View.of(context).devicePixelRatio);
+          _fade.forward(from: 0);
+        } catch (_) {
+          _before = null; // no snapshot: just switch
+        }
+      }
+    }
+    setState(() {});
+    // Redraw every widget on screen with the new colours (including ones that never
+    // change on their own), without closing pages or losing scroll positions.
+    void redraw(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(redraw);
+    }
+
+    (context as Element).visitChildren(redraw);
+  }
 
   bool get _dark => switch (_settings.value) {
     Appearance.dark => true,
     Appearance.light => false,
-    Appearance.automatic =>
-      WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark,
+    Appearance.automatic => WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark,
   };
 
   @override
@@ -73,12 +114,27 @@ class _ShoreThingAppState extends State<ShoreThingApp> with WidgetsBindingObserv
         title: 'Shore Thing',
         debugShowCheckedModeBanner: false,
         theme: Brand.theme(),
+        themeAnimationDuration: Duration.zero, // the snapshot fade below does the animating
         routerConfig: widget.router,
         // The wave intro covers the app for its first 3 seconds while the map loads underneath.
-        // KeyedSubtree: when day/night switches, every screen is rebuilt with the new colours
-        // (the page you're on stays open).
+        // When day/night switches, every screen redraws with the new colours (see _changed)
+        // and the old look fades away on top.
         builder: (context, child) {
-          final page = KeyedSubtree(key: ValueKey(Brand.dark), child: child!);
+          final before = _before;
+          final page = Stack(
+            children: [
+              RepaintBoundary(key: _screen, child: child!),
+              if (before != null)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: FadeTransition(
+                      opacity: ReverseAnimation(CurvedAnimation(parent: _fade, curve: Curves.easeOut)),
+                      child: RawImage(image: before, fit: BoxFit.fill),
+                    ),
+                  ),
+                ),
+            ],
+          );
           return widget.intro ? _IntroGate(child: page) : page;
         },
       ),

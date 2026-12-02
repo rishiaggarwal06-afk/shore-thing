@@ -113,7 +113,7 @@ class SandcastlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(SandcastlePainter old) => old.flagWave != flagWave;
+  bool shouldRepaint(SandcastlePainter old) => true; // the flag waves, and colours can change (night mode)
 }
 
 /// A tappable castle with its name tag (or a count badge for a cluster).
