@@ -55,12 +55,16 @@ PHOTOS = {
     ],
     "seaside-heights": [
         "File:Seaside Heights beach north of Funtown Pier.JPG",
+        "File:Beach and boardwalk, Seaside Heights, N. J. (8531088443).jpg",
     ],
     "island-beach-state-park": [
         "File:Island Beach State Park boardwalk.jpg",
         "File:Island Beach State Park sand dunes.jpg",
     ],
     "beach-haven": [
+        "File:BEACH HAVEN HISTORIC DIST. OCEAN COUNTY, NJ.jpg",
+        "File:Entrance to Surflight Theatre.jpg",
+        "File:Long Beach Island (LBI) -- 1908 (50167072082).jpg",
     ],
     "atlantic-city": [
         "File:The beach and boardwalk in Atlantic City.jpg",
@@ -69,6 +73,7 @@ PHOTOS = {
     ],
     "ocean-city": [
         "File:Ocean City New Jersey beach patrol boat.jpg",
+        "File:Ocean City, N.J., Jan. 7, 2013 -- The Ocean City Music Pier overlooks a coastal landscape that was considerably altered by Hurricane Sandy. The pier, which dates back to 1928, escap - DPLA - e7920199606370365ee2bfafe955418d.jpg",
     ],
     "wildwood": [
         "File:Wildwood New Jersey beach scene with kids playing in the tidal pool.jpg",
