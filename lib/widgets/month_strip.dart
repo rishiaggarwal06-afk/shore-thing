@@ -16,7 +16,7 @@ class BestTimeToGo extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text('Best time to go', style: Brand.title(30)),
+      Text('Best time to go', style: Brand.title(24)),
       const SizedBox(height: 4),
       Text(
         climate.placeholder
@@ -99,8 +99,6 @@ class _MonthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Warm months get the yellow card so the beach season stands out.
-    final warm = m.airF >= 75;
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -108,7 +106,6 @@ class _MonthCard extends StatelessWidget {
         width: MediaQuery.textScalerOf(context).scale(104),
         padding: const EdgeInsets.all(10),
         margin: const EdgeInsets.only(bottom: 4, right: 4),
-        decoration: Brand.card(color: warm ? Brand.sunTint : Colors.white, shadow: 3),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

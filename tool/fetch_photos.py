@@ -7,7 +7,9 @@ app as long as the credit (author + license + source) is shown, which the app do
 Run from the project folder:   python3 tool/fetch_photos.py
 Writes assets/images/beaches/<slug>-<n>.jpg and the "photos" list of each beach in
 assets/data/beaches.json. Safe to run again: existing photos are skipped.
+Add beach names (slugs) to do only those, e.g.  python3 tool/fetch_photos.py beach-haven ocean-city
 """
+import html
 import json
 import re
 import sys
@@ -54,12 +56,16 @@ PHOTOS = {
     ],
     "seaside-heights": [
         "File:Seaside Heights beach north of Funtown Pier.JPG",
+        "File:Beach and boardwalk, Seaside Heights, N. J. (8531088443).jpg",
     ],
     "island-beach-state-park": [
         "File:Island Beach State Park boardwalk.jpg",
         "File:Island Beach State Park sand dunes.jpg",
     ],
     "beach-haven": [
+        "File:BEACH HAVEN HISTORIC DIST. OCEAN COUNTY, NJ.jpg",
+        "File:Entrance to Surflight Theatre.jpg",
+        "File:Long Beach Island (LBI) -- 1908 (50167072082).jpg",
     ],
     "atlantic-city": [
         "File:The beach and boardwalk in Atlantic City.jpg",
@@ -68,6 +74,7 @@ PHOTOS = {
     ],
     "ocean-city": [
         "File:Ocean City New Jersey beach patrol boat.jpg",
+        "File:Ocean City, N.J., Jan. 7, 2013 -- The Ocean City Music Pier overlooks a coastal landscape that was considerably altered by Hurricane Sandy. The pier, which dates back to 1928, escap - DPLA - e7920199606370365ee2bfafe955418d.jpg",
     ],
     "wildwood": [
         "File:Wildwood New Jersey beach scene with kids playing in the tidal pool.jpg",
@@ -296,14 +303,17 @@ def fetch(url, as_json=True):
     sys.exit(f"Couldn't download {url}. Check your internet connection and try again.")
 
 
-def plain(html):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html or "")).strip()
+def plain(text):
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text or ""))).strip()
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     doc = json.loads(DATA.read_text(encoding="utf-8"))
+    only = set(sys.argv[1:])  # e.g. python3 tool/fetch_photos.py beach-haven  → just that beach
     for beach in doc["beaches"]:
+        if only and beach["slug"] not in only:
+            continue
         titles = PHOTOS.get(beach["slug"], [])
         if not titles:
             continue

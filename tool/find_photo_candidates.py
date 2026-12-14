@@ -2,6 +2,8 @@
 """Search Wikimedia Commons for freely licensed photo candidates for beaches that need photos.
 
 Run from the project folder:   python3 tool/find_photo_candidates.py
+Or for particular beaches (even ones that already have a photo or two):
+    python3 tool/find_photo_candidates.py beach-haven seaside-heights ocean-city
 It writes tool/photo_candidates.json (about 15 candidates per beach: title, license,
 photographer, thumbnail and full-size links). Then push it, and the photos get picked
 by eye from that list. Nothing is downloaded into the app by this script.
@@ -9,6 +11,7 @@ by eye from that list. Nothing is downloaded into the app by this script.
 Only searches (no image downloads), uses the Python standard library only, and waits
 between requests to be polite to Wikimedia. Takes a few minutes.
 """
+import html
 import json
 import re
 import sys
@@ -26,6 +29,10 @@ WANT = 15
 
 # Extra search words that find the right beach (the beach name alone is often ambiguous).
 QUERIES = {
+    "beach-haven": ["Beach Haven New Jersey beach", "Beach Haven NJ", "Long Beach Island beach Beach Haven",
+                    "Long Beach Island New Jersey beach"],
+    "seaside-heights": ["Seaside Heights beach", "Seaside Heights boardwalk beach", "Seaside Heights New Jersey"],
+    "ocean-city": ["Ocean City New Jersey beach", "Ocean City NJ boardwalk beach", "Ocean City New Jersey"],
     "santa-monica": ["Santa Monica State Beach", "Santa Monica beach pier"],
     "la-jolla-cove": ["La Jolla Cove", "La Jolla Cove beach"],
     "huntington-beach": ["Huntington Beach pier", "Huntington Beach California beach"],
@@ -72,14 +79,18 @@ def get(params):
     return None
 
 
-def plain(html):
-    return re.sub(r"<[^>]+>", "", html or "").strip()
+def plain(text):
+    return html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
 
 
 def main():
     beaches = json.loads(DATA.read_text(encoding="utf-8"))["beaches"]
     out = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
-    todo = [b for b in beaches if not b.get("photos") and b["slug"] not in out]
+    asked = set(sys.argv[1:])
+    if asked:
+        todo = [b for b in beaches if b["slug"] in asked]  # search these again, photos or not
+    else:
+        todo = [b for b in beaches if not b.get("photos") and b["slug"] not in out]
     print(f"Searching photos for {len(todo)} beaches…", file=sys.stderr)
     for b in todo:
         seen, cands = set(), []
@@ -99,7 +110,8 @@ def main():
                 title = p["title"]
                 if title in seen or not OK.match(lic) or not title.lower().endswith((".jpg", ".jpeg")):
                     continue
-                if ii["width"] < 1200 or ii["width"] < ii["height"] * 1.2:  # big enough, landscape
+                # Big enough and landscape (a little looser for beaches with few photos on Commons).
+                if ii["width"] < (900 if asked else 1200) or ii["width"] < ii["height"] * (1.05 if asked else 1.2):
                     continue
                 seen.add(title)
                 cands.append({

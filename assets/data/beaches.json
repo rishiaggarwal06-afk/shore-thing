@@ -554,6 +554,12 @@
           "artist": "Dough4872",
           "license": "Public domain",
           "source": "https://commons.wikimedia.org/wiki/File:Seaside_Heights_beach_north_of_Funtown_Pier.JPG"
+        },
+        {
+          "asset": "assets/images/beaches/seaside-heights-2.jpg",
+          "artist": "Boston Public Library",
+          "license": "CC BY 2.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Beach_and_boardwalk,_Seaside_Heights,_N._J._(8531088443).jpg"
         }
       ],
       "region": "jersey-shore"
@@ -813,7 +819,26 @@
         }
       ],
       "monthlySource": "Averages of daily data: air and rain 2016–2025, waves and water 2016–2025. Weather data by Open-Meteo.com (CC BY 4.0).",
-      "photos": [],
+      "photos": [
+        {
+          "asset": "assets/images/beaches/beach-haven-1.jpg",
+          "artist": "Jerrye & Roy Klotz, MD",
+          "license": "CC BY-SA 3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:BEACH_HAVEN_HISTORIC_DIST._OCEAN_COUNTY,_NJ.jpg"
+        },
+        {
+          "asset": "assets/images/beaches/beach-haven-2.jpg",
+          "artist": "SurflightTheatre",
+          "license": "CC BY-SA 3.0",
+          "source": "https://commons.wikimedia.org/wiki/File:Entrance_to_Surflight_Theatre.jpg"
+        },
+        {
+          "asset": "assets/images/beaches/beach-haven-3.jpg",
+          "artist": "Jim Griffin",
+          "license": "CC0",
+          "source": "https://commons.wikimedia.org/wiki/File:Long_Beach_Island_(LBI)_--_1908_(50167072082).jpg"
+        }
+      ],
       "region": "jersey-shore"
     },
     {
@@ -1084,6 +1109,12 @@
           "artist": "BJ Neary",
           "license": "CC BY-SA 2.0",
           "source": "https://commons.wikimedia.org/wiki/File:Ocean_City_New_Jersey_beach_patrol_boat.jpg"
+        },
+        {
+          "asset": "assets/images/beaches/ocean-city-2.jpg",
+          "artist": "Department of Homeland Security. Federal Emergency Management Agency. Public Affairs Division. 3/1/2003",
+          "license": "Public domain",
+          "source": "https://commons.wikimedia.org/wiki/File:Ocean_City,_N.J.,_Jan._7,_2013_--_The_Ocean_City_Music_Pier_overlooks_a_coastal_landscape_that_was_considerably_altered_by_Hurricane_Sandy._The_pier,_which_dates_back_to_1928,_escap_-_DPLA_-_e7920199606370365ee2bfafe955418d.jpg"
         }
       ],
       "region": "jersey-shore"

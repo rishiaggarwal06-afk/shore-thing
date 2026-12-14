@@ -9,8 +9,8 @@ import 'brand_sheet.dart';
 /// "shore thing" wordmark. Tapping it goes home.
 /// [onStripes]: sits on the striped awning, so it gets a cream pill behind it.
 class Logo extends StatelessWidget {
-  const Logo({super.key, this.color = Brand.ink, this.onStripes = false});
-  final Color color;
+  const Logo({super.key, this.color, this.onStripes = false});
+  final Color? color;
   final bool onStripes;
 
   @override
@@ -18,9 +18,9 @@ class Logo extends StatelessWidget {
     final text = Text.rich(
       TextSpan(children: [
         const TextSpan(text: 'shore '),
-        TextSpan(text: 'thing', style: TextStyle(color: color == Brand.ink ? Brand.ocean : color)),
+        TextSpan(text: 'thing', style: TextStyle(color: color ?? Brand.ocean)),
       ]),
-      style: Brand.title(onStripes ? 22 : 26, color: color).copyWith(height: 1),
+      style: Brand.title(onStripes ? 22 : 26, color: color ?? Brand.ink).copyWith(height: 1),
     );
     return Semantics(
       label: 'Shore Thing home',
@@ -45,13 +45,16 @@ class Logo extends StatelessWidget {
 /// edge. It reaches up under the iPhone's status bar (SafeArea keeps the buttons below
 /// the clock and notch).
 class TopBar extends StatelessWidget {
-  const TopBar({super.key, required this.leading, this.trailing});
+  const TopBar({super.key, required this.leading, this.trailing, this.overMap = false});
   final Widget leading;
   final Widget? trailing;
 
+  /// On the map, the awning hangs over the map itself: no cream behind the scallops.
+  final bool overMap;
+
   @override
   Widget build(BuildContext context) => CustomPaint(
-        painter: const _AwningPainter(),
+        painter: _AwningPainter(see: overMap),
         child: SafeArea(
           bottom: false,
           child: Padding(
@@ -70,15 +73,18 @@ class TopBar extends StatelessWidget {
 
 /// Teal and cream stripes, each ending in a rounded scallop, over the page background.
 class _AwningPainter extends CustomPainter {
-  const _AwningPainter();
+  const _AwningPainter({this.see = false});
+
+  /// See-through between the scallops (the map shows there).
+  final bool see;
   static const stripe = 26.0; // width of one stripe
   static const scallop = 10.0; // how far the scallops hang down
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = Brand.paper);
     final body = size.height - scallop;
-    final colors = [Brand.ocean, const Color(0xFFFDFBF6)];
+    if (!see) canvas.drawRect(Offset.zero & size, Paint()..color = Brand.paper);
+    final colors = [Brand.awningTeal, Brand.awningCream];
     var i = 0;
     for (var x = 0.0; x < size.width; x += stripe, i++) {
       final p = Paint()..color = colors[i % 2];
@@ -87,14 +93,16 @@ class _AwningPainter extends CustomPainter {
       canvas.drawArc(Rect.fromLTWH(x, body - scallop, stripe, scallop * 2), 0, 3.14159, true, p);
     }
     // A soft shadow line where the awning meets the page.
-    canvas.drawRect(
-      Rect.fromLTWH(0, body - 1, size.width, 1),
-      Paint()..color = Brand.ink.withValues(alpha: .06),
-    );
+    if (!see) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, body - 1, size.width, 1),
+        Paint()..color = Brand.ink.withValues(alpha: .06),
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(_AwningPainter oldDelegate) => false;
+  bool shouldRepaint(_AwningPainter oldDelegate) => true; // cheap, and colours can change (night mode)
 }
 
 class _Shrink extends StatelessWidget {
@@ -137,12 +145,39 @@ class BarButton extends StatelessWidget {
   );
 }
 
-/// Goes back to the map (the first screen).
+/// "Back" to the tab you came from (the map stays where you left it).
+/// On a page opened straight from a web address there's nothing to go back to, so it says "Home".
 class HomeButton extends StatelessWidget {
   const HomeButton({super.key});
 
   @override
-  Widget build(BuildContext context) => BarButton(icon: Icons.home_rounded, label: 'Map', onTap: () => context.go('/'));
+  Widget build(BuildContext context) {
+    final router = GoRouter.of(context);
+    return router.canPop()
+        ? BarButton(icon: Icons.arrow_back_rounded, label: 'Back', onTap: router.pop)
+        : BarButton(icon: Icons.home_rounded, label: 'Home', onTap: () => context.go('/'));
+  }
+}
+
+/// Small round gear button that opens Settings.
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Settings',
+    excludeSemantics: true,
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: () => context.push('/settings'),
+      child: Container(
+        padding: const EdgeInsets.all(9),
+        decoration: Brand.card(color: Brand.paper, shadow: 2, radius: 999),
+        child: Icon(Icons.settings_rounded, size: 22, color: Brand.ink),
+      ),
+    ),
+  );
 }
 
 /// Opens the search page.
@@ -164,7 +199,7 @@ class SiteFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        decoration: const BoxDecoration(border: Border(top: BorderSide(color: Brand.teal))),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: Brand.teal))),
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: PageWidth(
           vertical: 14,
@@ -173,7 +208,7 @@ class SiteFooter extends StatelessWidget {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text('Conditions change: check with lifeguards before you swim.',
+              Text('Conditions change: check with lifeguards before you swim.',
                   style: TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
               Semantics(
                 button: true,

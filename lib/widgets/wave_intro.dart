@@ -110,7 +110,7 @@ class _WaveIntroState extends State<WaveIntro> with TickerProviderStateMixin {
   /// Reduce Motion: the logo on sand, fading away.
   Widget _fade() => Opacity(
     opacity: (1 - _t.value).clamp(0.0, 1.0),
-    child: const ColoredBox(
+    child: ColoredBox(
       color: Brand.paper,
       child: Center(child: _Logo()),
     ),
@@ -162,7 +162,7 @@ class _Logo extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text.rich(
     TextSpan(
-      children: const [
+      children: [
         TextSpan(text: 'shore '),
         TextSpan(
           text: 'thing',
@@ -185,10 +185,10 @@ class _SeaPainter extends CustomPainter {
   /// 0→1, repeating: moves the waves sideways.
   final double phase;
 
-  static const _layers = [
+  static final _layers = [
     // colour, how far above the front wave, wave height, wavelength, speed
     (Color(0xFFA9E4E8), 46.0, 10.0, 1.15, 1.0),
-    (Brand.water, 22.0, 12.0, .9, -1.4),
+    (Color(0xFF5BBFC9), 22.0, 12.0, .9, -1.4), // middle wave: lighter teal, so the three layers stay distinct
     (Brand.ocean, 0.0, 14.0, .7, 1.8),
   ];
 

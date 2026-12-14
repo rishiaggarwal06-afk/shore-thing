@@ -24,11 +24,11 @@ class _BasemapLayersState extends State<BasemapLayers> {
       if (!mounted) return;
       setState(() {
         _land = [
-          for (final r in m.land) Polygon(points: r, color: Brand.sand, borderColor: Brand.ink, borderStrokeWidth: 1.2),
+          for (final r in m.land) Polygon(points: r, color: Brand.sand, borderColor: Brand.mapInk, borderStrokeWidth: 1.2),
         ];
         _states = [
           for (final r in m.states)
-            Polygon(points: r, color: Brand.sand, borderColor: Brand.ink.withValues(alpha: .45), borderStrokeWidth: .8),
+            Polygon(points: r, color: Brand.sand, borderColor: Brand.mapInk.withValues(alpha: .45), borderStrokeWidth: .8),
         ];
         _map = m;
       });
@@ -56,7 +56,8 @@ class _Labels extends StatelessWidget {
   // Which places are big enough to name at this zoom.
   static bool _shown(MapLabel l, double zoom) {
     if (l.isState) return zoom >= 3.6 && (zoom >= 5 || l.size >= 1.2);
-    if (zoom < 2.5) return l.size >= 400;
+    if (zoom < 3) return false; // world view: no names, so they don't fight with the castles
+    if (zoom < 3.5) return l.size >= 400;
     if (zoom < 3.5) return l.size >= 60;
     if (zoom < 4.5) return l.size >= 6;
     return true;
@@ -96,13 +97,14 @@ class _Labels extends StatelessWidget {
     return Stack(clipBehavior: Clip.none, children: children);
   }
 
-  static const _halo = [Shadow(color: Brand.paper, blurRadius: 3), Shadow(color: Brand.paper, blurRadius: 3)];
+  // Map names stay dark ink with a cream halo, day and night (they sit on the sand).
+  static const _halo = [Shadow(color: Color(0xFFF7F3EA), blurRadius: 3), Shadow(color: Color(0xFFF7F3EA), blurRadius: 3)];
   static const _countryStyle = TextStyle(
     fontSize: 12,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.2,
-    color: Brand.ink,
+    color: Brand.mapInk,
     shadows: _halo,
   );
-  static const _stateStyle = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Brand.ink, shadows: _halo);
+  static const _stateStyle = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Brand.mapInk, shadows: _halo);
 }
