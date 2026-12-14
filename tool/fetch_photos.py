@@ -7,6 +7,7 @@ app as long as the credit (author + license + source) is shown, which the app do
 Run from the project folder:   python3 tool/fetch_photos.py
 Writes assets/images/beaches/<slug>-<n>.jpg and the "photos" list of each beach in
 assets/data/beaches.json. Safe to run again: existing photos are skipped.
+Add beach names (slugs) to do only those, e.g.  python3 tool/fetch_photos.py beach-haven ocean-city
 """
 import json
 import re
@@ -303,7 +304,10 @@ def plain(html):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     doc = json.loads(DATA.read_text(encoding="utf-8"))
+    only = set(sys.argv[1:])  # e.g. python3 tool/fetch_photos.py beach-haven  → just that beach
     for beach in doc["beaches"]:
+        if only and beach["slug"] not in only:
+            continue
         titles = PHOTOS.get(beach["slug"], [])
         if not titles:
             continue

@@ -3,6 +3,7 @@ import 'package:beach_finder/services/beach_of_the_week.dart';
 import 'package:beach_finder/services/beach_repository.dart';
 import 'package:beach_finder/services/best_this_month.dart';
 import 'package:beach_finder/services/beach_quiz.dart';
+import 'package:beach_finder/screens/beach_not_found_screen.dart';
 import 'package:beach_finder/screens/home_screen.dart';
 import 'package:beach_finder/services/climate_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,6 +114,11 @@ void main() {
       expect(matchBeaches(repo.beaches, QuizAnswers(vibe: Vibe.calm, crew: Crew.solo, month: 1, place: place)),
           isNotEmpty, reason: place);
     }
+  });
+
+  test('not-found page shows a readable name', () {
+    expect(BeachNotFoundScreen.pretty('myrtle-beach'), 'Myrtle Beach');
+    expect(BeachNotFoundScreen.pretty('outer banks'), 'Outer Banks');
   });
 
   test('taglines lose the capitals but keep names', () {

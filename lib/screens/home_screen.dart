@@ -569,29 +569,25 @@ class _ActivityTile extends StatelessWidget {
           borderRadius: BorderRadius.circular(18),
           onTap: () => HomeScreen.openMap(context, filter: filter.label),
           child: Ink(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
             decoration: Brand.card(shadow: 2.5),
-            child: Row(
+            // Icon on top, words underneath: the name gets the tile's full width, so
+            // "Boardwalk fun" or "Nature & wildlife" stay on one line instead of breaking.
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(9),
+                  padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(color: look.$2, shape: BoxShape.circle),
                   child: Icon(look.$1, size: 22, color: Brand.ink),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        filter.label,
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, height: 1.2),
-                      ),
-                      Text('$count beaches', style: TextStyle(fontSize: 12.5, color: Brand.inkSoft)),
-                    ],
-                  ),
+                const SizedBox(height: 10),
+                Text(
+                  filter.label,
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.2),
                 ),
+                const SizedBox(height: 2),
+                Text('$count beaches', style: TextStyle(fontSize: 13, color: Brand.inkSoft)),
               ],
             ),
           ),
@@ -714,9 +710,23 @@ class _BestRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = MediaQuery.textScalerOf(context);
     const w = 170.0;
-    // Photo + name (up to 2 lines) + one info line (two at big text sizes) + padding.
-    final infoLines = t.scale(1) > 1.2 ? 2 : 1;
-    final h = 104 + 8 + t.scale(14) * 1.3 * 2 + 4 + t.scale(13) * 1.35 * infoLines + 12 + 8;
+    // Photo + name + one info line (two at big text sizes) + padding. The name gets a second
+    // line only if one of the names really needs it, so short names don't leave a gap.
+    int linesFor(String text, double size, FontWeight weight) {
+      final tp = TextPainter(
+        text: TextSpan(text: text, style: TextStyle(fontFamily: Brand.font, fontSize: size, fontWeight: weight)),
+        textDirection: TextDirection.ltr,
+        textScaler: t,
+        maxLines: 2,
+      )..layout(maxWidth: w - 20);
+      return tp.computeLineMetrics().length.clamp(1, 2);
+    }
+
+    final nameLines = picks.map((p) => linesFor(p.beach.name, 14, FontWeight.w800)).fold(1, (a, b) => a > b ? a : b);
+    final infoLines = picks
+        .map((p) => linesFor('Water ${p.month.waterF}°F · ${rainWords(p.month.rainIn)}', 13, FontWeight.w700))
+        .fold(1, (a, b) => a > b ? a : b);
+    final h = 104 + 8 + t.scale(14) * 1.3 * nameLines + 4 + t.scale(13) * 1.35 * infoLines + 14 + 8;
     return SizedBox(
       height: h,
       child: ListView.separated(

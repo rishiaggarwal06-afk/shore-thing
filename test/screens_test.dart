@@ -6,7 +6,9 @@ import 'package:beach_finder/screens/beach_detail_screen.dart';
 import 'package:beach_finder/screens/home_map_screen.dart';
 import 'package:beach_finder/screens/home_screen.dart';
 import 'package:beach_finder/screens/settings_screen.dart';
+import 'package:beach_finder/services/recent_searches.dart';
 import 'package:beach_finder/services/settings_service.dart';
+import 'package:beach_finder/widgets/beach_list_row.dart';
 import 'package:beach_finder/widgets/brand.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:beach_finder/widgets/wave_intro.dart';
@@ -161,6 +163,34 @@ void main() {
     await tester.tap(find.text('Light'));
     await settle(tester);
     expect(Brand.dark, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Search: no full list; a beach you open shows under Recent next time', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await RecentSearches.instance.clear();
+    final repo = (await tester.runAsync(BeachRepository.load))!;
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    addTearDown(RecentSearches.instance.clear);
+    await tester.pumpWidget(ShoreThingApp(repo: repo, intro: false));
+    await settle(tester);
+    GoRouter.of(tester.element(find.byType(Scaffold).first)).go('/search');
+    await settle(tester);
+    expect(find.byType(BeachListRow), findsNothing); // no list of every beach
+    expect(find.text('Bondi'), findsOneWidget); // an example search to tap
+    await tester.enterText(find.byType(TextField), 'bondi');
+    await settle(tester);
+    await tester.tap(find.text('Bondi Beach'));
+    await settle(tester, 30);
+    expect(find.byType(BeachDetailScreen), findsOneWidget);
+    await tester.tap(find.text('Back'));
+    await settle(tester);
+    await tester.enterText(find.byType(TextField), '');
+    await settle(tester);
+    expect(find.text('Recent'), findsOneWidget);
+    expect(find.widgetWithText(BeachListRow, 'Bondi Beach'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

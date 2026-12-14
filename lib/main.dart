@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'router.dart';
 import 'services/beach_repository.dart';
 import 'services/beach_scope.dart';
+import 'services/recent_searches.dart';
 import 'services/settings_service.dart';
 import 'widgets/brand.dart';
 import 'widgets/wave_intro.dart';
@@ -19,6 +20,7 @@ Future<void> main() async {
   if (!const bool.fromEnvironment('HASH_URLS')) usePathUrlStrategy();
   final repo = await BeachRepository.load();
   await SettingsService.instance.load(); // Light / Dark / Automatic, saved on the phone
+  await RecentSearches.instance.load(); // beaches opened from Search before
   runApp(ShoreThingApp(repo: repo));
 }
 
