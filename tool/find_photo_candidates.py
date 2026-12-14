@@ -11,6 +11,7 @@ by eye from that list. Nothing is downloaded into the app by this script.
 Only searches (no image downloads), uses the Python standard library only, and waits
 between requests to be polite to Wikimedia. Takes a few minutes.
 """
+import html
 import json
 import re
 import sys
@@ -78,8 +79,8 @@ def get(params):
     return None
 
 
-def plain(html):
-    return re.sub(r"<[^>]+>", "", html or "").strip()
+def plain(text):
+    return html.unescape(re.sub(r"<[^>]+>", "", text or "")).strip()
 
 
 def main():

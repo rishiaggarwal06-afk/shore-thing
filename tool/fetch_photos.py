@@ -9,6 +9,7 @@ Writes assets/images/beaches/<slug>-<n>.jpg and the "photos" list of each beach 
 assets/data/beaches.json. Safe to run again: existing photos are skipped.
 Add beach names (slugs) to do only those, e.g.  python3 tool/fetch_photos.py beach-haven ocean-city
 """
+import html
 import json
 import re
 import sys
@@ -302,8 +303,8 @@ def fetch(url, as_json=True):
     sys.exit(f"Couldn't download {url}. Check your internet connection and try again.")
 
 
-def plain(html):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html or "")).strip()
+def plain(text):
+    return html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text or ""))).strip()
 
 
 def main():
